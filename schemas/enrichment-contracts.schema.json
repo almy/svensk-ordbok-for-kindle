@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kindle-svensk-ordbok.invalid/schemas/enrichment-contracts-v2.json",
+  "title": "Enrichment JSONL contracts, version 2",
+  "$defs": {
+    "sense_key": {"type": "string", "pattern": "^sense-[0-9a-f]{24}$"},
+    "priorities": {
+      "type": "array", "uniqueItems": true,
+      "items": {"enum": ["idiom", "pragmatics", "particle", "phrasal_verb", "advanced", "contrast", "grammar"]}
+    },
+    "nuance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["word", "difference"],
+      "properties": {
+        "word": {"type": "string", "minLength": 1, "maxLength": 30},
+        "difference": {"type": "string", "minLength": 1, "maxLength": 90}
+      }
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expanded_definition", "example"],
+      "properties": {
+        "expanded_definition": {"type": "string", "minLength": 1, "maxLength": 240},
+        "example": {"type": "string", "minLength": 1, "maxLength": 120},
+        "nuances": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/nuance"}},
+        "example_contrast": {"type": "string", "maxLength": 120},
+        "usage_note": {"type": "string", "maxLength": 140},
+        "entry_overview": {"type": "string", "maxLength": 220},
+        "contrasts": {"type": "array", "maxItems": 2, "items": {"type": "string", "minLength": 1}},
+        "collocations": {"type": "array", "maxItems": 4, "items": {"type": "string", "minLength": 1, "maxLength": 40}},
+        "register": {"enum": ["", "formellt", "informellt", "vardagligt", "ålderdomligt", "nedsättande", "fackspråk"]},
+        "pronunciation_hint": {"type": "string", "maxLength": 100},
+        "word_family": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/word_family_member"}}
+      }
+    },
+    "word_family_member": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["word", "note"],
+      "properties": {
+        "word": {"type": "string", "minLength": 1, "maxLength": 30},
+        "note": {"type": "string", "minLength": 1, "maxLength": 90}
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["headword", "homograph", "part_of_speech", "source_kind", "source_hash"],
+      "properties": {
+        "headword": {"type": "string", "minLength": 1},
+        "homograph": {"type": "string"},
+        "part_of_speech": {"type": "string"},
+        "source_kind": {"enum": ["lexin", "compound", "idiom"]},
+        "source_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "entry_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sense_definitions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["sense_id", "definition"],
+            "properties": {
+              "sense_id": {"type": "string"},
+              "definition": {"type": "string"},
+              "examples": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        },
+        "motsats": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "generation_response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "request_id", "run_id", "source_hash", "expanded_definition", "example"],
+      "properties": {
+        "schema_version": {"const": 2},
+        "request_id": {"type": "string", "pattern": "^enr-[0-9a-f]{24}$"},
+        "run_id": {"type": "string", "minLength": 1},
+        "source_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "expanded_definition": {"type": "string", "minLength": 1, "maxLength": 240},
+        "example": {"type": "string", "minLength": 1, "maxLength": 120},
+        "nuances": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/nuance"}},
+        "example_contrast": {"type": "string", "maxLength": 120},
+        "usage_note": {"type": "string", "maxLength": 140},
+        "entry_overview": {"type": "string", "maxLength": 220},
+        "contrasts": {"type": "array", "maxItems": 2, "items": {"type": "string", "minLength": 1}},
+        "collocations": {"type": "array", "maxItems": 4, "items": {"type": "string", "minLength": 1, "maxLength": 40}},
+        "register": {"enum": ["", "formellt", "informellt", "vardagligt", "ålderdomligt", "nedsättande", "fackspråk"]},
+        "pronunciation_hint": {"type": "string", "maxLength": 100},
+        "word_family": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/word_family_member"}}
+      }
+    },
+    "generation_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "request_id", "task_type", "run_id", "entry", "sense_id", "depth", "sense_count", "is_primary_sense", "lexical_evidence", "accepted_inflections", "required_output_schema"],
+      "properties": {
+        "schema_version": {"const": 2},
+        "request_id": {"type": "string", "pattern": "^enr-[0-9a-f]{24}$"},
+        "task_type": {"const": "learner-content"},
+        "sense_key": {"$ref": "#/$defs/sense_key"},
+        "request_version": {"const": 3},
+        "priorities": {"$ref": "#/$defs/priorities"},
+        "run_id": {"type": "string", "minLength": 1},
+        "entry": {"$ref": "#/$defs/entry"},
+        "sense_id": {"type": "string", "minLength": 1},
+        "depth": {"enum": ["basic", "full"]},
+        "sense_count": {"type": "integer", "minimum": 1},
+        "is_primary_sense": {"type": "boolean"},
+        "lexical_evidence": {"type": "object"},
+        "entry_evidence": {"$ref": "#/$defs/entry_evidence"},
+        "accepted_inflections": {"type": "array", "items": {"type": "string"}},
+        "required_output_schema": {"type": "object"}
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "request_id", "generation_run_id", "entry", "sense_id", "depth", "sense_count", "is_primary_sense", "lexical_evidence", "entry_evidence", "accepted_inflections", "content", "candidate_hash"],
+      "properties": {
+        "schema_version": {"const": 2},
+        "request_id": {"type": "string"},
+        "generation_run_id": {"type": "string"},
+        "sense_key": {"$ref": "#/$defs/sense_key"},
+        "request_version": {"const": 3},
+        "priorities": {"$ref": "#/$defs/priorities"},
+        "entry": {"$ref": "#/$defs/entry"},
+        "sense_id": {"type": "string"},
+        "depth": {"enum": ["basic", "full"]},
+        "sense_count": {"type": "integer", "minimum": 1},
+        "is_primary_sense": {"type": "boolean"},
+        "lexical_evidence": {"type": "object"},
+        "entry_evidence": {"$ref": "#/$defs/entry_evidence"},
+        "accepted_inflections": {"type": "array", "items": {"type": "string"}},
+        "content": {"$ref": "#/$defs/content"},
+        "candidate_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "validation_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "request_id", "task_type", "generation_run_id", "validation_run_id", "candidate_hash", "entry", "sense_id", "depth", "sense_count", "is_primary_sense", "lexical_evidence", "entry_evidence", "accepted_inflections", "content", "checks_required"],
+      "properties": {
+        "schema_version": {"const": 2},
+        "request_id": {"type": "string"},
+        "task_type": {"const": "blind-validation"},
+        "sense_key": {"$ref": "#/$defs/sense_key"},
+        "request_version": {"const": 3},
+        "priorities": {"$ref": "#/$defs/priorities"},
+        "generation_run_id": {"type": "string"},
+        "validation_run_id": {"type": "string"},
+        "candidate_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "entry": {"$ref": "#/$defs/entry"},
+        "sense_id": {"type": "string"},
+        "depth": {"enum": ["basic", "full"]},
+        "sense_count": {"type": "integer", "minimum": 1},
+        "is_primary_sense": {"type": "boolean"},
+        "lexical_evidence": {"type": "object"},
+        "entry_evidence": {"$ref": "#/$defs/entry_evidence"},
+        "accepted_inflections": {"type": "array", "items": {"type": "string"}},
+        "content": {"$ref": "#/$defs/content"},
+        "checks_required": {"type": "array", "items": {"enum": ["meaning", "part_of_speech", "natural_example", "semantic_distinction", "style"]}}
+      }
+    },
+    "validation_response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "request_id", "generation_run_id", "validation_run_id", "candidate_hash", "decision", "checks", "issue_codes"],
+      "properties": {
+        "schema_version": {"const": 2},
+        "request_id": {"type": "string"},
+        "generation_run_id": {"type": "string", "minLength": 1},
+        "validation_run_id": {"type": "string", "minLength": 1},
+        "candidate_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "decision": {"enum": ["approve", "reject"]},
+        "checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["meaning", "part_of_speech", "natural_example", "semantic_distinction", "style"],
+          "properties": {
+            "meaning": {"type": "boolean"},
+            "part_of_speech": {"type": "boolean"},
+            "natural_example": {"type": "boolean"},
+            "semantic_distinction": {"type": "boolean"},
+            "style": {"type": "boolean"}
+          }
+        },
+        "issue_codes": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

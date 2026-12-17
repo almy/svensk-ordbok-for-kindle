@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-15",
+  "license": "CC-BY-4.0",
+  "sources": {
+    "lexin": {
+      "title": "Svenska ord, LEXIN",
+      "credit": "Språkbanken, Göteborgs universitet",
+      "resource_url": "https://sprakbanken.se/resurser/lexin",
+      "download_url": "https://sprakbanken.se/nedladdningar/LEXIN.zip",
+      "doi": "https://doi.org/10.23695/zkzz-bm37",
+      "version": "2024-01-25",
+      "license": "CC-BY-4.0",
+      "filename": "LEXIN.zip",
+      "sha256": "1e7ac72239ce23bd9ca6dfc1135528baedb752961b3d1f641188f7c3ec4a2803"
+    },
+    "lexin4": {
+      "title": "Lexin: Svenska ord, fjärde versionen",
+      "credit": "Institutet för språk och folkminnen (Isof). Reviderad vid Göteborgs universitet av Daniel Berg, Sture Berg, Ann-Kristin Hult, Louise Holmer, Christian Sjögreen, Emma Sköldberg och Maria Toporowska Gronostaj under ledning av Sven-Göran Malmgren",
+      "resource_url": "https://sprakresurser.isof.se/lexin/svenska/",
+      "download_url": "https://sprakresurser.isof.se/lexin/svenska/swe_swe.xml",
+      "version": "2020-03-09",
+      "license": "CC-BY-4.0",
+      "filename": "swe_swe.xml",
+      "sha256": "ae37714610cd17db96f9a0f4f37ba232c1108e9ed89c10631286ffb73c9de03d"
+    },
+    "lexin_english": {
+      "title": "Lexin: Svensk-engelskt lexikon",
+      "credit": "Institutet för språk och folkminnen (Isof)",
+      "resource_url": "https://sprakresurser.isof.se/lexin/engelska/",
+      "download_url": "https://sprakresurser.isof.se/lexin/engelska/swe_eng.xml",
+      "version": "2010-04-04",
+      "license": "CC-BY-4.0",
+      "filename": "swe_eng.xml",
+      "sha256": "20e79f57f97fdf8f2fb853542a42eacb236d6287f2355ea23cf8802dc228c027"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+name: Draft dictionary release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test and build the dictionary
+        run: |
+          make test
+          make
+      - name: Prepare downloads
+        run: |
+          cp dist/svsv.epub svensk-ordbok.epub
+          sha256sum svensk-ordbok.epub > SHA256SUMS
+      - name: Create a draft for manual review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" svensk-ordbok.epub SHA256SUMS \
+            --verify-tag --draft --prerelease \
+            --title "Svensk-svensk ordbok $GITHUB_REF_NAME (preview)" \
+            --notes "Download svensk-ordbok.epub for conversion with Kindle Previewer. SHA256SUMS lets you verify the download.
+
+          This preview includes AI-generated explanations, examples and usage notes. Human review is pending.
+
+          Dictionary data: CC BY 4.0. See the [credits and license details]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/ATTRIBUTION.md)."

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["responses"],
+  "properties": {
+    "responses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["schema_version", "request_id", "run_id", "source_hash", "expanded_definition", "example", "nuances", "example_contrast", "usage_note", "entry_overview", "contrasts", "collocations", "register", "pronunciation_hint", "word_family"],
+        "properties": {
+          "schema_version": {"type": "integer", "const": 2},
+          "request_id": {"type": "string"},
+          "run_id": {"type": "string"},
+          "source_hash": {"type": "string"},
+          "expanded_definition": {"type": "string", "maxLength": 240},
+          "example": {"type": "string", "maxLength": 120},
+          "nuances": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["word", "difference"],
+              "properties": {
+                "word": {"type": "string", "minLength": 1, "maxLength": 30},
+                "difference": {"type": "string", "minLength": 1, "maxLength": 90}
+              }
+            }
+          },
+          "example_contrast": {"type": "string", "maxLength": 120},
+          "usage_note": {"type": "string", "maxLength": 140},
+          "entry_overview": {"type": "string", "maxLength": 220},
+          "pronunciation_hint": {"type": "string", "const": ""},
+          "word_family": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["word", "note"],
+              "properties": {
+                "word": {"type": "string", "minLength": 1, "maxLength": 30},
+                "note": {"type": "string", "minLength": 1, "maxLength": 90}
+              }
+            }
+          },
+          "contrasts": {"type": "array", "maxItems": 2, "items": {"type": "string"}},
+          "collocations": {"type": "array", "maxItems": 4, "items": {"type": "string", "minLength": 1, "maxLength": 40}},
+          "register": {"enum": ["", "formellt", "informellt", "vardagligt", "ålderdomligt", "nedsättande", "fackspråk"]}
+        }
+      }
+    }
+  }
+}

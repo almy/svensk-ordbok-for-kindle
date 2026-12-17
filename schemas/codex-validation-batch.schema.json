@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["responses"],
+  "properties": {
+    "responses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["schema_version", "request_id", "generation_run_id", "validation_run_id", "candidate_hash", "decision", "checks", "issue_codes"],
+        "properties": {
+          "schema_version": {"type": "integer", "const": 2},
+          "request_id": {"type": "string"},
+          "generation_run_id": {"type": "string"},
+          "validation_run_id": {"type": "string"},
+          "candidate_hash": {"type": "string"},
+          "decision": {"enum": ["approve", "reject"]},
+          "checks": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["meaning", "part_of_speech", "natural_example", "semantic_distinction", "style"],
+            "properties": {
+              "meaning": {"type": "boolean"},
+              "part_of_speech": {"type": "boolean"},
+              "natural_example": {"type": "boolean"},
+              "semantic_distinction": {"type": "boolean"},
+              "style": {"type": "boolean"}
+            }
+          },
+          "issue_codes": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

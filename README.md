@@ -1,0 +1,251 @@
+# Svensk-svensk ordbok
+
+*Svensk-svensk ordbok* is a Kindle dictionary for learners of Swedish.
+Look up *händerna* in a book and you'll find the entry for *hand*. You
+can also look up compounds like *kaffekoppen* and idioms.
+
+Alongside the LEXIN definitions, you'll find explanations in plain Swedish,
+examples, usage notes and, where available, English translations.
+
+## Download
+
+[Download the dictionary EPUB](https://raw.githubusercontent.com/almy/svensk-ordbok-for-kindle/main/release/svensk-ordbok.epub)
+or view its [SHA-256 checksum](release/SHA256SUMS).
+The EPUB is for conversion with Kindle Previewer. You don't need the source
+code to use it.
+
+## Reading an entry
+
+In *Tåget går klockan åtta*, *går* means *avgår* (departs). In
+*Klockan går*, it means *fungerar* (works). Kindle sends the dictionary
+the word you select, but not the sentence around it.
+
+Start with **Betydelser**. Look for a phrase like *tåget går* and follow
+its number to the full definition. **Jämför** explains the difference
+between similar expressions. **Mönster** shows how the word fits into a
+sentence.
+
+Word combinations from [8 Sidor](https://sprakbanken.se/en/resources/attasidor)
+apply to the verb as a whole, not necessarily to the meaning you're reading.
+
+## Build and install
+
+You'll need Python 3.11, Make, `unzip`, `iconv` and `sed`. From the project
+root, run:
+
+```sh
+make
+```
+
+You don't need an AI account to build the dictionary. The first build
+downloads missing files to `data/sources/` and checks their hashes against
+the lists for [LEXIN](data/sources/source-lock.json) and
+[supplementary data](data/sources/resources-lock.json). After that, you
+can build offline.
+
+The build writes `dist/svsv.epub`, `dist/svsv.opf` and the dictionary's
+XHTML files. To check conversion with Kindle Previewer 4, run `make kindle`.
+If Previewer isn't at the [default location](Makefile), set `KINDLE_PREVIEWER`
+to the path of its command-line executable.
+
+### Install on Kindle
+
+If your version of Kindle Previewer supports MOBI export:
+
+1. Open the downloaded EPUB or your local `dist/svsv.opf` in Previewer
+   and choose **File > Export > MOBI**.
+2. Copy the exported file to the Kindle's `documents` or `dictionaries` folder.
+3. In the Kindle dictionary settings, select *Svensk-svensk ordbok* for Swedish.
+4. Try looking up *abonnerade*, *händerna*, *skynda på* and *kaffekoppen*
+   in a Swedish book.
+
+### Try a sentence on your computer
+
+After `make`, you can give the offline lookup tool a whole sentence. It
+compares nearby words with examples and patterns and suggests possible
+meanings.
+
+```sh
+PYTHONPATH=src python3 -m ordbok.context går "Tåget går klockan åtta."
+PYTHONPATH=src python3 -m ordbok.context "kom på" "Jag kom på en idé."
+PYTHONPATH=src python3 -m ordbok.context väl
+```
+
+The last command prompts you for a sentence so it stays out of your shell
+history. The tool doesn't save sentences, contact an AI service or read
+anything from your Kindle.
+
+## How the dictionary is built
+
+The [LEXIN importer](src/ordbok/lexin4.py) preserves the definitions and
+order of meanings in the second edition. It adds entries, meanings and
+examples from the fourth edition. The build attaches an English translation
+to a specific meaning only when the Swedish definitions match unambiguously.
+Otherwise, it shows the translation for the whole entry or leaves it out.
+
+An **overlay** is an XML file that adds explanations and examples
+without changing the source dictionaries. The default build and preview
+archive use [quality-overlay.xml](data/overlays/quality-overlay.xml).
+This file replaces the original and pilot overlays so rejected explanations
+don't slip back into the book. The build checks the hashes of the catalog
+and the combined overlays before applying the replacement.
+
+The [linguistic review](src/ordbok/linguistic.py) checks existing material
+and allows up to two rounds of revision and independent AI review. Meanings
+and parts of speech must agree with the source. Examples and comparisons
+can go beyond the wording in LEXIN. Where no explanation passed review,
+readers still see the available source material.
+
+### Code and data
+
+| Path | What you'll find |
+| --- | --- |
+| [src/ordbok/](src/ordbok/) | Dictionary assembly, Swedish word forms, translation matching, pronunciation and Kindle output |
+| [providers.py](src/ordbok/providers.py) and [workflows.py](src/ordbok/workflows.py) | AI provider settings, batch processing and resume checks |
+| [data/overlays/](data/overlays/) | Original, pilot and quality editions of the learner text |
+| [data/linguistic/](data/linguistic/) | Teaching notes, word combinations and lookup examples |
+| [tests/](tests/), [benchmarks/](benchmarks/) and [scripts/](scripts/) | Automated tests, evaluation and preview packaging |
+
+Make sets `PYTHONPATH` for you. To run a module directly from the project
+root, use `PYTHONPATH=src python3 -m ordbok.transform --help` or
+`PYTHONPATH=src python3 -m ordbok.enrichment --help`.
+
+### Check the source data
+
+See `build/migration.json` for unresolved matches between editions and
+`build/english-alignment.json` for translation counts. Approvals without
+a current match appear in `build/unmatched-approvals.jsonl` and stay in the
+original overlay.
+
+Run `make supplements` to rebuild `data/sources/supplements.xml` from the
+files in `data/sources/extra/`. The FrameNet and Constructicon links in
+`build/resource-candidates.jsonl` are suggestions for review, not confirmed
+matches to individual meanings.
+
+To refresh the news examples, download the
+[8 Sidor XML](https://sprakbanken.se/nedladdningar/attasidor.xml.bz2) and run:
+
+```sh
+PYTHONPATH=src python3 -m ordbok.collocations attasidor.xml.bz2 data/linguistic/collocations.json
+```
+
+## Optional: generate learner text with AI
+
+### Choose an AI provider
+
+The pilot and full catalog use Claude Code with Sonnet by default. Install
+the `claude` CLI and sign in before running `make pilot-smoke`. To use
+another Claude model, set `MODEL` to its alias or full name.
+
+You can also use GitHub Copilot or OpenAI Codex. Sign in to the corresponding
+CLI and run `export PROVIDER=copilot` or `export PROVIDER=codex` before the
+commands below. Run `unset PROVIDER` to return to Claude.
+
+Generating text sends dictionary entries to your provider and uses your
+account's quota. Keep raw requests, responses, rejected drafts and review
+records private in `build/`. Only independently approved text belongs in an
+overlay. Plain `make` doesn't call any AI provider.
+
+### Start with a pilot
+
+```sh
+make pilot-smoke
+make pilot
+```
+
+The pilot selects one missing meaning for each of 500 headwords.
+It starts with 10 and stops
+unless at least eight pass both the content checks and independent review.
+
+Repeat the same command to resume. Look for `approved.xml` and `gaps.jsonl`
+in `build/pilot-<provider>-v4/`. To switch models, set `MODEL` and choose
+a new `PILOT_DIR`. The pilot doesn't replace the published files.
+
+| Command | Learner text included in the build |
+| --- | --- |
+| `make` | Quality edition |
+| `make QUALITY=` | Original plus the included pilot |
+| `make DELTA=` | Original only |
+| `make DELTA=path/to/approved.xml` | Original plus your local pilot |
+
+### Run the full catalog
+
+`make enrich` generates text for LEXIN entries, compounds
+and idioms, checks the responses, then runs a separate blind review. It
+writes `build/<generation-run>-approved.xml` and builds a dictionary with it.
+
+Repeat the command with the same provider to resume. To retry rejected
+items, use `make retry-gaps enrich` with that same provider.
+Changing the prompt or model requires a compatible response file.
+
+The [Makefile](Makefile) defines `GENERATION_RUN` and `VALIDATION_RUN` for
+run names, `CHUNK_SIZE` for requests per call and `MODEL` for full-depth
+requests. Set `SOURCE_KINDS=lexin` to process only source entries. See the
+[provider contracts](schemas/enrichment-contracts.schema.json) for the
+request and response formats.
+
+## Review before release
+
+Run `make test` for automated checks and `make benchmark` to measure exact
+word matches in two fiction collections and one news corpus. To compare
+editions, run `make benchmark BASELINE=path/to/previous.epub`.
+`build/benchmark.json` also reports duplicate examples and lookup results
+for [25 sentences](data/linguistic/context-cases.json). Finding a word
+doesn't tell you whether a reader found the right meaning.
+
+For the human review:
+
+1. Run `make editorial-review` to create a reproducible sample of 200
+   meanings in `build/editorial-review-quality.jsonl`.
+2. Match each `request_id` to its entry in
+   `build/editorial-review-quality.cards.jsonl`. Compare the learner text
+   with the source and the other meanings of the word.
+3. In the sample file, record `meaning_error`, `part_of_speech_error` and
+   `minor_style_issue` as booleans. Set `reviewed` to `true` for each
+   completed row. Leave the cards unchanged.
+4. Run `make audit-release`. To start another sample without overwriting
+   your work, pass the same new `REVIEW=path/to/sample.jsonl` to both commands.
+
+The audit requires at least 99% approved coverage across source entries
+and compounds, no meaning or part-of-speech errors in the sample, and
+minor style issues in at most 2% of reviewed meanings. It also checks for
+duplicate examples and unsupported rankings. Check conversion in Kindle
+Previewer and test lookups on a Kindle before release.
+
+### Publish a preview
+
+After pushing the commit you want to release, tag it and push the tag.
+For the first preview:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The [release workflow](.github/workflows/release.yml) runs the tests, builds
+the dictionary and creates a draft pre-release with `svensk-ordbok.epub`
+and `SHA256SUMS`. It doesn't run the editorial audit or publish the draft.
+
+Review the draft in [GitHub Releases](https://github.com/almy/svensk-ordbok-for-kindle/releases).
+If you have a device-tested `svensk-ordbok.mobi` for the same edition,
+download the draft EPUB, run `shasum -a 256 svensk-ordbok.epub svensk-ordbok.mobi > SHA256SUMS`
+and replace the checksum file when you attach the MOBI. Publish the
+pre-release manually. To update the README download, commit the new
+`svensk-ordbok.epub` and its `SHA256SUMS` together in `release/`.
+
+## Credits and licenses
+
+When crediting the Kindle adaptation, please link to
+[almy/svensk-ordbok-for-kindle](https://github.com/almy/svensk-ordbok-for-kindle).
+The project was inspired by [perkl/sv-sv](https://github.com/perkl/sv-sv).
+
+The main sources are
+[Svenska ord, LEXIN](https://doi.org/10.23695/zkzz-bm37) from Språkbanken,
+Göteborgs universitet, and [Lexin: Svensk-engelskt lexikon](https://sprakresurser.isof.se/lexin/engelska/)
+and [Svenska ord, fourth edition](https://sprakresurser.isof.se/lexin/svenska/)
+from Institutet för språk och folkminnen (Isof).
+
+The original software and documentation use the [MIT license](LICENSE).
+The dictionary, overlays and data use [CC BY 4.0](LICENSE-DATA).
+See [ATTRIBUTION.md](ATTRIBUTION.md) for the full credits, suggested
+citation, modifications and historical notice in the Swedish LEXIN archive.

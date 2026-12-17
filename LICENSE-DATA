@@ -1,0 +1,33 @@
+Dictionary and data license
+
+SPDX-License-Identifier: CC-BY-4.0
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Legal terms: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Ali Myftiu licenses his contributions to the dictionary, XML overlays,
+learner notes, context cases, collocations, and public build data under
+CC BY 4.0, to the extent he holds copyright or
+database rights in them. Credit the adaptation as:
+
+    Ali Myftiu (2026). Svensk-svensk ordbok.
+
+The original datasets remain under their respective providers' CC BY 4.0
+licenses. Credit Språkbanken, Göteborgs universitet, for Svenska ord, LEXIN
+and Institutet för språk och folkminnen (Isof) for Lexin: Svensk-engelskt
+lexikon and the fourth edition of Svenska ord. Retain applicable credits
+for the additional resources, including SALDO, Kelly, Swedish Constructicon,
+Swedish FrameNet, and 8 Sidor. See ATTRIBUTION.md for credits, source
+links, versions, and changes.
+
+If you share the adaptation, retain the applicable credits and notices,
+link to the license, and indicate your changes. Do not imply endorsement or
+impose terms or technical measures that restrict the licensed rights.
+No credit to Ali Myftiu is required for use of the original datasets alone.
+This notice claims no exclusive rights in facts, public domain material,
+or AI output that does not qualify for protection.
+
+The MIT license in LICENSE covers the project's original software, schemas,
+tests, and associated documentation, not the dictionary data. This includes
+no grant of rights in third-party trademarks or software. Any LEXIN
+excerpts in examples or test fixtures retain their source licenses.

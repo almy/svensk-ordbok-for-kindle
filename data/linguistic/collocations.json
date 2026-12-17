@@ -1,0 +1,727 @@
+{
+  "by_lemgram": {
+    "adoptera..vb.1": [
+      {
+        "articles": 9,
+        "phrase": "adoptera barn"
+      }
+    ],
+    "anmäla..vb.1": [
+      {
+        "articles": 8,
+        "phrase": "anmäla brottet"
+      }
+    ],
+    "anställa..vb.1": [
+      {
+        "articles": 19,
+        "phrase": "anställa folk"
+      }
+    ],
+    "använda..vb.1": [
+      {
+        "articles": 80,
+        "phrase": "använda internet"
+      },
+      {
+        "articles": 74,
+        "phrase": "använda pengarna"
+      }
+    ],
+    "avbryta..vb.1": [
+      {
+        "articles": 6,
+        "phrase": "avbryta matchen"
+      }
+    ],
+    "avgöra..vb.1": [
+      {
+        "articles": 87,
+        "phrase": "avgöra matchen"
+      },
+      {
+        "articles": 13,
+        "phrase": "avgöra saken"
+      }
+    ],
+    "avslöja..vb.1": [
+      {
+        "articles": 7,
+        "phrase": "avslöja fusket"
+      },
+      {
+        "articles": 5,
+        "phrase": "avslöja hemligheter"
+      }
+    ],
+    "baka..vb.1": [
+      {
+        "articles": 5,
+        "phrase": "baka bullar"
+      }
+    ],
+    "begära..vb.1": [
+      {
+        "articles": 5,
+        "phrase": "begära hjälp"
+      }
+    ],
+    "behålla..vb.1": [
+      {
+        "articles": 72,
+        "phrase": "behålla makten"
+      },
+      {
+        "articles": 6,
+        "phrase": "behålla jobbet"
+      }
+    ],
+    "behöva..vb.1": [
+      {
+        "articles": 339,
+        "phrase": "behöva hjälp"
+      },
+      {
+        "articles": 90,
+        "phrase": "behöva vård"
+      },
+      {
+        "articles": 36,
+        "phrase": "behöva stöd"
+      }
+    ],
+    "berätta..vb.1": [
+      {
+        "articles": 16,
+        "phrase": "berätta sanningen"
+      }
+    ],
+    "betala..vb.1": [
+      {
+        "articles": 201,
+        "phrase": "betala skatt"
+      },
+      {
+        "articles": 121,
+        "phrase": "betala böter"
+      }
+    ],
+    "bilda..vb.1": [
+      {
+        "articles": 134,
+        "phrase": "bilda regering"
+      }
+    ],
+    "boka..vb.1": [
+      {
+        "articles": 25,
+        "phrase": "boka tid"
+      },
+      {
+        "articles": 6,
+        "phrase": "boka biljetter"
+      }
+    ],
+    "borsta..vb.1": [
+      {
+        "articles": 10,
+        "phrase": "borsta tänderna"
+      }
+    ],
+    "bota..vb.1": [
+      {
+        "articles": 6,
+        "phrase": "bota sjukdomar"
+      }
+    ],
+    "bygga..vb.1": [
+      {
+        "articles": 67,
+        "phrase": "bygga hus"
+      },
+      {
+        "articles": 19,
+        "phrase": "bygga bostäder"
+      }
+    ],
+    "byta..vb.1": [
+      {
+        "articles": 61,
+        "phrase": "byta namn"
+      },
+      {
+        "articles": 33,
+        "phrase": "byta jobb"
+      }
+    ],
+    "erkänna..vb.1": [
+      {
+        "articles": 20,
+        "phrase": "erkänna brottet"
+      }
+    ],
+    "fira..vb.1": [
+      {
+        "articles": 51,
+        "phrase": "fira jul"
+      }
+    ],
+    "flytta..vb.1": [
+      {
+        "articles": 5,
+        "phrase": "flytta pengar"
+      }
+    ],
+    "fortsätta..vb.1": [
+      {
+        "articles": 5,
+        "phrase": "fortsätta arbetet"
+      }
+    ],
+    "fälla..vb.1": [
+      {
+        "articles": 5,
+        "phrase": "fälla träd"
+      }
+    ],
+    "färga..vb.1": [
+      {
+        "articles": 5,
+        "phrase": "färga håret"
+      }
+    ],
+    "få..vb.1": [
+      {
+        "articles": 1224,
+        "phrase": "få hjälp"
+      },
+      {
+        "articles": 578,
+        "phrase": "få jobb"
+      }
+    ],
+    "föda..vb.1": [
+      {
+        "articles": 69,
+        "phrase": "föda barn"
+      }
+    ],
+    "följa..vb.1": [
+      {
+        "articles": 159,
+        "phrase": "följa reglerna"
+      },
+      {
+        "articles": 49,
+        "phrase": "följa lagen"
+      },
+      {
+        "articles": 37,
+        "phrase": "följa råden"
+      }
+    ],
+    "förlora..vb.1": [
+      {
+        "articles": 132,
+        "phrase": "förlora pengar"
+      },
+      {
+        "articles": 76,
+        "phrase": "förlora jobbet"
+      },
+      {
+        "articles": 76,
+        "phrase": "förlora matchen"
+      }
+    ],
+    "förstå..vb.1": [
+      {
+        "articles": 5,
+        "phrase": "förstå problemet"
+      }
+    ],
+    "ge..vb.1": [
+      {
+        "articles": 45,
+        "phrase": "ge stöd"
+      },
+      {
+        "articles": 36,
+        "phrase": "ge order"
+      }
+    ],
+    "godkänna..vb.1": [
+      {
+        "articles": 21,
+        "phrase": "godkänna avtalet"
+      }
+    ],
+    "grilla..vb.1": [
+      {
+        "articles": 5,
+        "phrase": "grilla korv"
+      }
+    ],
+    "göra..vb.1": [
+      {
+        "articles": 296,
+        "phrase": "göra mål"
+      }
+    ],
+    "ha..vb.1": [
+      {
+        "articles": 523,
+        "phrase": "ha problem"
+      },
+      {
+        "articles": 260,
+        "phrase": "ha makten"
+      }
+    ],
+    "hitta..vb.1": [
+      {
+        "articles": 33,
+        "phrase": "hitta jobb"
+      },
+      {
+        "articles": 26,
+        "phrase": "hitta spår"
+      }
+    ],
+    "hämta..vb.1": [
+      {
+        "articles": 15,
+        "phrase": "hämta mat"
+      }
+    ],
+    "hålla..vb.1": [
+      {
+        "articles": 143,
+        "phrase": "hålla avstånd"
+      },
+      {
+        "articles": 28,
+        "phrase": "hålla koll"
+      }
+    ],
+    "höja..vb.1": [
+      {
+        "articles": 163,
+        "phrase": "höja skatten"
+      },
+      {
+        "articles": 53,
+        "phrase": "höja lönerna"
+      }
+    ],
+    "jämföra..vb.1": [
+      {
+        "articles": 5,
+        "phrase": "jämföra siffror"
+      }
+    ],
+    "kosta..vb.1": [
+      {
+        "articles": 62,
+        "phrase": "kosta pengar"
+      }
+    ],
+    "köra..vb.1": [
+      {
+        "articles": 166,
+        "phrase": "köra bil"
+      }
+    ],
+    "leda..vb.1": [
+      {
+        "articles": 31,
+        "phrase": "leda arbetet"
+      }
+    ],
+    "lämna..vb.1": [
+      {
+        "articles": 128,
+        "phrase": "lämna landet"
+      }
+    ],
+    "läsa..vb.1": [
+      {
+        "articles": 77,
+        "phrase": "läsa nyheter"
+      },
+      {
+        "articles": 36,
+        "phrase": "läsa böcker"
+      }
+    ],
+    "låna..vb.1": [
+      {
+        "articles": 274,
+        "phrase": "låna pengar"
+      },
+      {
+        "articles": 7,
+        "phrase": "låna böcker"
+      }
+    ],
+    "lösa..vb.1": [
+      {
+        "articles": 39,
+        "phrase": "lösa problemet"
+      },
+      {
+        "articles": 34,
+        "phrase": "lösa krisen"
+      }
+    ],
+    "mata..vb.1": [
+      {
+        "articles": 5,
+        "phrase": "mata fåglar"
+      }
+    ],
+    "mena..vb.1": [
+      {
+        "articles": 15,
+        "phrase": "mena allvar"
+      }
+    ],
+    "minska..vb.1": [
+      {
+        "articles": 428,
+        "phrase": "minska utsläppen"
+      },
+      {
+        "articles": 106,
+        "phrase": "minska risken"
+      }
+    ],
+    "missa..vb.1": [
+      {
+        "articles": 14,
+        "phrase": "missa chansen"
+      }
+    ],
+    "mäta..vb.1": [
+      {
+        "articles": 20,
+        "phrase": "mäta temperaturen"
+      }
+    ],
+    "måla..vb.1": [
+      {
+        "articles": 5,
+        "phrase": "måla tavlor"
+      }
+    ],
+    "nå..vb.1": [
+      {
+        "articles": 13,
+        "phrase": "nå målet"
+      }
+    ],
+    "odla..vb.1": [
+      {
+        "articles": 34,
+        "phrase": "odla mat"
+      }
+    ],
+    "panta..vb.1": [
+      {
+        "articles": 7,
+        "phrase": "panta flaskor"
+      }
+    ],
+    "plantera..vb.1": [
+      {
+        "articles": 6,
+        "phrase": "plantera träd"
+      }
+    ],
+    "plocka..vb.1": [
+      {
+        "articles": 37,
+        "phrase": "plocka bär"
+      },
+      {
+        "articles": 21,
+        "phrase": "plocka svamp"
+      }
+    ],
+    "prata..vb.1": [
+      {
+        "articles": 24,
+        "phrase": "prata svenska"
+      },
+      {
+        "articles": 12,
+        "phrase": "prata politik"
+      }
+    ],
+    "påverka..vb.1": [
+      {
+        "articles": 14,
+        "phrase": "påverka valet"
+      }
+    ],
+    "rädda..vb.1": [
+      {
+        "articles": 34,
+        "phrase": "rädda liv"
+      }
+    ],
+    "räkna..vb.1": [
+      {
+        "articles": 19,
+        "phrase": "räkna rösterna"
+      }
+    ],
+    "satsa..vb.1": [
+      {
+        "articles": 122,
+        "phrase": "satsa pengar"
+      }
+    ],
+    "se..vb.1": [
+      {
+        "articles": 46,
+        "phrase": "se filmen"
+      }
+    ],
+    "sjunga..vb.1": [
+      {
+        "articles": 11,
+        "phrase": "sjunga opera"
+      }
+    ],
+    "skapa..vb.1": [
+      {
+        "articles": 16,
+        "phrase": "skapa jobb"
+      },
+      {
+        "articles": 16,
+        "phrase": "skapa problem"
+      }
+    ],
+    "skicka..vb.1": [
+      {
+        "articles": 29,
+        "phrase": "skicka pengar"
+      }
+    ],
+    "skriva..vb.1": [
+      {
+        "articles": 26,
+        "phrase": "skriva boken"
+      },
+      {
+        "articles": 26,
+        "phrase": "skriva böcker"
+      }
+    ],
+    "skänka..vb.1": [
+      {
+        "articles": 32,
+        "phrase": "skänka pengar"
+      }
+    ],
+    "skärpa..vb.1": [
+      {
+        "articles": 7,
+        "phrase": "skärpa reglerna"
+      }
+    ],
+    "sköta..vb.1": [
+      {
+        "articles": 14,
+        "phrase": "sköta jobbet"
+      }
+    ],
+    "släcka..vb.1": [
+      {
+        "articles": 78,
+        "phrase": "släcka elden"
+      }
+    ],
+    "slå..vb.1": [
+      {
+        "articles": 38,
+        "phrase": "slå rekord"
+      },
+      {
+        "articles": 24,
+        "phrase": "slå världsrekord"
+      }
+    ],
+    "sprida..vb.1": [
+      {
+        "articles": 29,
+        "phrase": "sprida lögner"
+      }
+    ],
+    "ställa..vb.1": [
+      {
+        "articles": 51,
+        "phrase": "ställa frågor"
+      },
+      {
+        "articles": 12,
+        "phrase": "ställa krav"
+      }
+    ],
+    "stödja..vb.1": [
+      {
+        "articles": 6,
+        "phrase": "stödja förslaget"
+      }
+    ],
+    "sy..vb.1": [
+      {
+        "articles": 13,
+        "phrase": "sy kläder"
+      }
+    ],
+    "sänka..vb.1": [
+      {
+        "articles": 270,
+        "phrase": "sänka skatten"
+      },
+      {
+        "articles": 44,
+        "phrase": "sänka räntan"
+      }
+    ],
+    "sätta..vb.1": [
+      {
+        "articles": 44,
+        "phrase": "sätta betyg"
+      },
+      {
+        "articles": 6,
+        "phrase": "sätta fart"
+      }
+    ],
+    "söka..vb.1": [
+      {
+        "articles": 114,
+        "phrase": "söka jobb"
+      },
+      {
+        "articles": 97,
+        "phrase": "söka tillstånd"
+      }
+    ],
+    "ta..vb.1": [
+      {
+        "articles": 521,
+        "phrase": "ta makten"
+      },
+      {
+        "articles": 270,
+        "phrase": "ta medalj"
+      }
+    ],
+    "tala..vb.1": [
+      {
+        "articles": 7,
+        "phrase": "tala svenska"
+      }
+    ],
+    "tanka..vb.1": [
+      {
+        "articles": 11,
+        "phrase": "tanka bilen"
+      }
+    ],
+    "tappa..vb.1": [
+      {
+        "articles": 5,
+        "phrase": "tappa balansen"
+      },
+      {
+        "articles": 5,
+        "phrase": "tappa kontrollen"
+      }
+    ],
+    "tjäna..vb.1": [
+      {
+        "articles": 357,
+        "phrase": "tjäna pengar"
+      }
+    ],
+    "toppa..vb.1": [
+      {
+        "articles": 9,
+        "phrase": "toppa listan"
+      }
+    ],
+    "tända..vb.1": [
+      {
+        "articles": 65,
+        "phrase": "tända ljus"
+      }
+    ],
+    "undersöka..vb.1": [
+      {
+        "articles": 66,
+        "phrase": "undersöka saken"
+      }
+    ],
+    "veta..vb.1": [
+      {
+        "articles": 9,
+        "phrase": "veta sanningen"
+      }
+    ],
+    "vinna..vb.1": [
+      {
+        "articles": 698,
+        "phrase": "vinna matchen"
+      },
+      {
+        "articles": 540,
+        "phrase": "vinna valet"
+      },
+      {
+        "articles": 485,
+        "phrase": "vinna guld"
+      }
+    ],
+    "välja..vb.1": [
+      {
+        "articles": 18,
+        "phrase": "välja skola"
+      }
+    ],
+    "ändra..vb.1": [
+      {
+        "articles": 167,
+        "phrase": "ändra reglerna"
+      },
+      {
+        "articles": 153,
+        "phrase": "ändra lagen"
+      }
+    ],
+    "åka..vb.1": [
+      {
+        "articles": 102,
+        "phrase": "åka skidor"
+      },
+      {
+        "articles": 54,
+        "phrase": "åka tåg"
+      }
+    ],
+    "överklaga..vb.1": [
+      {
+        "articles": 39,
+        "phrase": "överklaga domen"
+      }
+    ]
+  },
+  "license": "CC-BY-4.0",
+  "sha256": "19cdedbc28a754d9aa996fd3ccfd3ace4c40b0cc19f9791e291f3d730d6e2a01",
+  "source": "https://doi.org/10.23695/f6ds-f045"
+}

@@ -1,0 +1,177 @@
+[
+  {
+    "sentence": "Tåget går klockan åtta.",
+    "lookup": "går",
+    "expected_headword": "går",
+    "expected_pos": "verb",
+    "expected_sense": "Tåget avgår. Klockslaget anger avgångstiden."
+  },
+  {
+    "sentence": "Det går inte att öppna dörren.",
+    "lookup": "går",
+    "expected_headword": "går",
+    "expected_pos": "verb",
+    "expected_sense": "Det är inte möjligt att öppna dörren."
+  },
+  {
+    "sentence": "Hon går till jobbet.",
+    "lookup": "går",
+    "expected_headword": "går",
+    "expected_pos": "verb",
+    "expected_sense": "Hon tar sig till jobbet till fots."
+  },
+  {
+    "sentence": "Jag kom på en idé.",
+    "lookup": "kom på",
+    "expected_headword": "kommer på",
+    "expected_pos": "verb",
+    "expected_sense": "Jag fick plötsligt en idé."
+  },
+  {
+    "sentence": "Han kom på mig med att fuska.",
+    "lookup": "kom på",
+    "expected_headword": "kommer på",
+    "expected_pos": "verb",
+    "expected_sense": "Han ertappade mig medan jag fuskade."
+  },
+  {
+    "sentence": "Du kommer väl?",
+    "lookup": "väl",
+    "expected_headword": "väl",
+    "expected_pos": "adv.",
+    "expected_sense": "Talaren räknar med att du kommer och söker bekräftelse."
+  },
+  {
+    "sentence": "Det är lite väl dyrt.",
+    "lookup": "väl",
+    "expected_headword": "väl",
+    "expected_pos": "adv.",
+    "expected_sense": "Priset är högre än talaren tycker är rimligt."
+  },
+  {
+    "sentence": "Jag kommer på svaret först när lektionen är slut.",
+    "lookup": "kommer på",
+    "expected_headword": "kommer på",
+    "expected_pos": "verb",
+    "expected_sense": "Svaret dyker upp i tankarna efter lektionen."
+  },
+  {
+    "sentence": "Mira känner sin granne väl.",
+    "lookup": "väl",
+    "expected_headword": "väl",
+    "expected_pos": "adv.",
+    "expected_sense": "Mira känner sin granne bra."
+  },
+  {
+    "sentence": "Du har ju redan betalat för biljetten.",
+    "lookup": "ju",
+    "expected_headword": "ju",
+    "expected_pos": "adv.",
+    "expected_sense": "Talaren utgår från att ni båda vet att biljetten är betald."
+  },
+  {
+    "sentence": "Ju mer jag läser, desto fler frågor får jag.",
+    "lookup": "Ju",
+    "expected_headword": "ju",
+    "expected_pos": "adv.",
+    "expected_sense": "Ju och desto kopplar ihop två förändringar."
+  },
+  {
+    "sentence": "Vi såg en räv bland äppelträden.",
+    "lookup": "såg",
+    "expected_headword": "ser",
+    "expected_pos": "verb",
+    "expected_sense": "Vi fick syn på en räv."
+  },
+  {
+    "sentence": "Låna en såg om du ska kapa brädan.",
+    "lookup": "såg",
+    "expected_headword": "såg",
+    "expected_pos": "subst.",
+    "expected_sense": "En såg är ett verktyg för att dela till exempel trä."
+  },
+  {
+    "sentence": "Barnen får välja bok själva.",
+    "lookup": "får",
+    "expected_headword": "får",
+    "expected_pos": "verb",
+    "expected_sense": "Barnen har tillåtelse att välja."
+  },
+  {
+    "sentence": "Tre får betar bakom ladan.",
+    "lookup": "får",
+    "expected_headword": "får",
+    "expected_pos": "subst.",
+    "expected_sense": "Får är djuren som äter gräs."
+  },
+  {
+    "sentence": "Ingen höll med om förslaget.",
+    "lookup": "höll med",
+    "expected_headword": "håller med",
+    "expected_pos": "verb",
+    "expected_sense": "Ingen delade förslagsställarens åsikt."
+  },
+  {
+    "sentence": "Kommunen hävdade att vägen var säker.",
+    "lookup": "hävdade",
+    "expected_headword": "hävdar",
+    "expected_pos": "verb",
+    "expected_sense": "Kommunen påstod bestämt att vägen var säker."
+  },
+  {
+    "sentence": "Ägget sprack i kastrullen.",
+    "lookup": "Ägget",
+    "expected_headword": "ägg",
+    "expected_pos": "subst.",
+    "expected_sense": "Skalet på ett ägg gick sönder."
+  },
+  {
+    "sentence": "Agget mot grannen försvann när de pratade ut.",
+    "lookup": "Agget",
+    "expected_headword": "agg",
+    "expected_pos": "subst.",
+    "expected_sense": "Den långvariga bitterheten mot grannen försvann."
+  },
+  {
+    "sentence": "Poliserna visade oss vägen till stationen.",
+    "lookup": "Poliserna",
+    "expected_headword": "polis",
+    "expected_pos": "subst.",
+    "expected_sense": "Det är flera personer som arbetar inom polisen."
+  },
+  {
+    "sentence": "Skolan ligger alldeles intill sjön.",
+    "lookup": "Skolan",
+    "expected_headword": "skola",
+    "expected_pos": "subst.",
+    "expected_sense": "Skolan är platsen där eleverna får undervisning."
+  },
+  {
+    "sentence": "Brevet skrevs i juni men kom fram i augusti.",
+    "lookup": "skrevs",
+    "expected_headword": "skriver",
+    "expected_pos": "verb",
+    "expected_sense": "Någon skrev brevet i juni. Vi får inte veta vem."
+  },
+  {
+    "sentence": "Dikten lästes högt vid middagen.",
+    "lookup": "lästes",
+    "expected_headword": "läser",
+    "expected_pos": "verb",
+    "expected_sense": "Någon läste upp dikten för gästerna."
+  },
+  {
+    "sentence": "Husets tak behöver lagas före vintern.",
+    "lookup": "Husets",
+    "expected_headword": "hus",
+    "expected_pos": "subst.",
+    "expected_sense": "Genitivformen visar att det är taket på huset."
+  },
+  {
+    "sentence": "Kvinnornas lag vann med en poäng.",
+    "lookup": "Kvinnornas",
+    "expected_headword": "kvinna",
+    "expected_pos": "subst.",
+    "expected_sense": "Laget består av de kvinnor som talaren syftar på."
+  }
+]
