@@ -107,26 +107,6 @@ and an example of a word that didn't resolve correctly.
 - [Amazon's USB file transfer instructions](https://www.amazon.com/gp/help/customer/display.html?nodeId=TCUBEdEkbIhK07ysFu)
 
 
-## Download
-
-[Download the dictionary EPUB](https://raw.githubusercontent.com/almy/svensk-ordbok-for-kindle/main/release/svensk-ordbok.epub)
-or view its [SHA-256 checksum](release/SHA256SUMS).
-The EPUB is for conversion with Kindle Previewer. You don't need the source
-code to use it.
-
-## Reading an entry
-
-In *Tåget går klockan åtta*, *går* means *avgår* (departs). In
-*Klockan går*, it means *fungerar* (works). Kindle sends the dictionary
-the word you select, but not the sentence around it.
-
-Start with **Betydelser**. Look for a phrase like *tåget går* and follow
-its number to the full definition. **Jämför** explains the difference
-between similar expressions. **Mönster** shows how the word fits into a
-sentence.
-
-Word combinations from [8 Sidor](https://sprakbanken.se/en/resources/attasidor)
-apply to the verb as a whole, not necessarily to the meaning you're reading.
 
 ## Build and install
 
