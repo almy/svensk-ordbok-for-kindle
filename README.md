@@ -7,6 +7,106 @@ can also look up compounds like *kaffekoppen* and idioms.
 Alongside the LEXIN definitions, you'll find explanations in plain Swedish,
 examples, usage notes and, where available, English translations.
 
+
+### Install on a Kindle e-reader
+
+This dictionary is designed for Kindle e-readers. You'll need a USB data cable and a Kindle-compatible dictionary file.
+
+#### 1. Prepare the dictionary
+
+Download the [latest release](https://github.com/almy/svensk-ordbok-for-kindle/releases).
+
+If the release includes a `.mobi` file, download it and skip to step 2.
+
+If only an EPUB is available:
+
+1. Download and install [Kindle Previewer](https://kdp.amazon.com/en_US/help/topic/G202131170) on your computer.
+2. Open `svensk-ordbok.epub` in Kindle Previewer.
+3. Select **Export** and choose MOBI if available.
+
+> [!IMPORTANT]
+> If Kindle Previewer doesn't offer MOBI export, you need an alternative
+> dictionary-compatible conversion method. KPF files cannot be installed
+> directly on Kindle devices.
+>
+> Use a USB connection for installation. Wireless delivery through Send
+> to Kindle hasn't been verified to preserve dictionary functionality.
+
+#### 2. Transfer the dictionary
+
+1. Connect your Kindle to your computer using a USB data cable.
+2. Open your Kindle's storage.
+3. Copy the `.mobi` file to `documents/dictionaries/`. If that subfolder
+   doesn't exist, copy it to `documents/`.
+4. Safely disconnect your Kindle.
+
+> [!TIP]
+> **Mac users:** Kindle Scribe and newer Kindle models may not appear
+> directly in Finder. Use the USB File Manager in Amazon's Send to
+> Kindle application. See [Amazon's USB file transfer instructions](https://www.amazon.com/gp/help/customer/display.html?nodeId=TCUBEdEkbIhK07ysFu).
+
+#### 3. Select the dictionary
+
+1. Open **Settings** on your Kindle.
+2. Navigate to **Language & Dictionaries > Dictionaries**.
+3. Select **Swedish**.
+4. Choose **Svensk-svensk ordbok** as your default dictionary.
+
+The exact menu location may vary depending on your Kindle model,
+firmware version, and interface language.
+
+#### 4. Verify installation
+
+Open a Swedish book and press and hold a word to look it up.
+
+Try the following examples:
+
+| Word in the book | Expected dictionary entry | Meaning |
+|---|---|---|
+| *abonnerade* | *abonnerar* | subscribed |
+| *händerna* | *hand* | the hands |
+| *kaffekoppen* | *kaffekopp* | the coffee cup |
+| *poliserna* | *polis* | the police officers |
+| *skrevs* | *skriver* | was written |
+
+You can also try selecting a multiword expression such as *skynda på*
+or *komma på*. Support for multiword lookup may vary by device.
+
+#### Compatibility
+
+This project targets Kindle e-readers, including Kindle, Kindle Paperwhite,
+Kindle Oasis, Kindle Colorsoft, and Kindle Scribe.
+
+Dictionary recognition has been confirmed on a Kindle Scribe Colorsoft
+with an earlier build. Full lookup functionality hasn't yet been verified
+across all models and firmware versions.
+
+Compatibility with Kindle applications for iOS, Android, Windows,
+and macOS has not been verified.
+
+#### Troubleshooting
+
+If the dictionary doesn't appear or word lookup doesn't work:
+
+- Confirm that you transferred a Kindle-compatible dictionary file,
+  not the original EPUB or a KPF file.
+- Check that the file is in the correct folder.
+- Confirm that the book's language metadata is set to Swedish.
+- Verify that **Svensk-svensk ordbok** is selected as the default
+  Swedish dictionary.
+- Restart your Kindle and try again.
+
+If the problem persists, [open an issue](https://github.com/almy/svensk-ordbok-for-kindle/issues/new)
+and include your Kindle model, firmware version, installation method,
+and an example of a word that didn't resolve correctly.
+
+#### References
+
+- [Amazon's Kindle dictionary guidelines](https://kdp.amazon.com/en_US/help/topic/G2HXJS944GL88DNV)
+- [Kindle Previewer user guide](https://driz46fl8b4jf.cloudfront.net/UserGuideKPR4_EN.pdf)
+- [Amazon's USB file transfer instructions](https://www.amazon.com/gp/help/customer/display.html?nodeId=TCUBEdEkbIhK07ysFu)
+
+
 ## Download
 
 [Download the dictionary EPUB](https://raw.githubusercontent.com/almy/svensk-ordbok-for-kindle/main/release/svensk-ordbok.epub)
