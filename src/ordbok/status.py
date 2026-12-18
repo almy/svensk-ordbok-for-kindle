@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 import collections
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from ordbok.enrichment_common import read_jsonl
+from ordbok.quality import _approved_senses
 
 
 def _count(path: Path | None) -> int | None:
@@ -17,9 +17,19 @@ def _matching_count(requests_path: Path, responses_path: Path | None) -> int:
     candidates, etc.) don't inflate progress past the real completion state."""
     if not responses_path or not responses_path.exists():
         return 0
-    required = {row["request_id"] for row in read_jsonl(requests_path)}
-    done = {row.get("request_id") for row in read_jsonl(responses_path)}
-    return len(required & done)
+    required = {row["request_id"]: row for row in read_jsonl(requests_path)}
+    done = set()
+    for row in read_jsonl(responses_path):
+        request = required.get(row.get("request_id"))
+        if request is None:
+            continue
+        if any(row.get(field) != request[field] for field in
+               ("run_id", "generation_run_id", "validation_run_id", "candidate_hash") if field in request):
+            continue
+        if request.get("run_id") and row.get("source_hash") != request.get("entry", {}).get("source_hash"):
+            continue
+        done.add(row["request_id"])
+    return len(done)
 
 def _fraction(done: int, total: int) -> str:
     pct = (done / total * 100) if total else 100
@@ -29,13 +39,23 @@ def report_status(catalog_path: Path, requests_path: Path | None, responses_path
                    val_requests_path: Path | None, val_responses_path: Path | None, overlay_path: Path | None, gaps_path: Path | None) -> str:
     lines = []
 
-    catalog_count = _count(catalog_path)
-    if catalog_count is None:
+    catalog = read_jsonl(catalog_path) if catalog_path.exists() else None
+    if catalog is None:
         lines.append("catalog:      not built yet")
     else:
-        depths = collections.Counter(row["depth"] for row in read_jsonl(catalog_path))
-        lines.append(f"catalog:      {catalog_count:,} senses  ({depths.get('full', 0):,} full, {depths.get('basic', 0):,} basic)")
+        depths = collections.Counter(row["depth"] for row in catalog)
+        lines.append(f"catalog:      {len(catalog):,} senses  ({depths.get('full', 0):,} full, {depths.get('basic', 0):,} basic)")
 
+    if overlay_path and overlay_path.exists() and catalog is not None:
+        approved = len(_approved_senses(catalog, overlay_path))
+        lines.append(f"overlay:      {approved:,} senses approved, {len(catalog) - approved:,} uncovered")
+    elif overlay_path and overlay_path.exists():
+        lines.append("overlay:      catalog unavailable; coverage unknown")
+    else:
+        lines.append("overlay:      not built yet")
+
+    del catalog
+    lines.append("run artifacts (separate from active-edition coverage):")
     requests_count = _count(requests_path)
     if requests_count is None:
         lines.append("generation:   requests not emitted yet")
@@ -55,12 +75,11 @@ def report_status(catalog_path: Path, requests_path: Path | None, responses_path
     else:
         lines.append(f"validation:   {_fraction(_matching_count(val_requests_path, val_responses_path), val_requests_count)} responses saved")
 
-    if overlay_path and overlay_path.exists():
-        metadata = ET.parse(overlay_path).getroot().find("metadata")
-        approved = metadata.get("approved-count", "?") if metadata is not None else "?"
-        gaps_count = _count(gaps_path) or 0
-        lines.append(f"overlay:      {approved} senses approved, {gaps_count:,} rejected/missing (see {gaps_path})")
+    if gaps_path and gaps_path.exists():
+        states = collections.Counter(row.get("status", "unknown") for row in read_jsonl(gaps_path))
+        details = ", ".join(f"{key}: {value:,}" for key, value in sorted(states.items()))
+        lines.append(f"run gaps:     {sum(states.values()):,}" + (f" ({details})" if details else "") + f"; {gaps_path}")
     else:
-        lines.append("overlay:      not built yet")
+        lines.append("run gaps:     report unavailable")
 
     return "\n".join(lines)

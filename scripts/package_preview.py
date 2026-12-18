@@ -3,16 +3,17 @@
 from __future__ import annotations
 
 import json
+import argparse
 import shutil
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter
 from pathlib import Path
 
 from ordbok import enrichment
-from ordbok import transform
 
 
 PROJECT_FILES = (
@@ -34,6 +35,7 @@ PROJECT_FILES = (
     "tests/test_workflows.py",
     "data/sources/source-lock.json", "data/sources/resources-lock.json",
     "data/overlays/enrichment-overlay.xml", "data/linguistic/collocations.json",
+    "data/overlays/approved-sha256.json",
     "data/linguistic/learner-notes.json", "data/linguistic/context-cases.json",
     "schemas/codex-generation-batch.schema.json", "schemas/codex-validation-batch.schema.json",
     "schemas/enrichment-contracts.schema.json",
@@ -44,6 +46,7 @@ OUTPUTS = (
     "book/svsv.epub", "public-data/english-alignment.json", "public-data/catalog.jsonl",
     "public-data/coverage.json", "public-data/gaps.jsonl",
 )
+DEFAULT_OVERLAYS = ("data/overlays/pilot-approved.xml", "data/overlays/quality-overlay.xml")
 
 
 def public_reports(root: Path) -> None:
@@ -51,12 +54,7 @@ def public_reports(root: Path) -> None:
     public.mkdir()
     shutil.copyfile(root / "build/english-alignment.json", public / "english-alignment.json")
     catalog = enrichment.read_jsonl(root / "build/catalog-v4.jsonl")
-    overlay = transform.load_overlay(root / "build/active-overlay.xml")
-    approved = {
-        (digest, kind, sense)
-        for (digest, kind), entry in overlay.items()
-        for sense in entry["senses"]
-    }
+    overlay = enrichment._approved_senses(catalog, root / "build/active-overlay.xml")
     totals: Counter[str] = Counter()
     matches: Counter[str] = Counter()
     gaps = []
@@ -64,21 +62,20 @@ def public_reports(root: Path) -> None:
         entry = row["entry"]
         kind = entry["source_kind"]
         totals[kind] += 1
-        key = (entry["source_hash"], kind, row["sense_id"])
-        if key in approved:
+        key = row["request_id"]
+        if key in overlay:
             matches[kind] += 1
-            approved.remove(key)
         else:
             gaps.append({"request_id": row["request_id"], "source_kind": kind, "sense_id": row["sense_id"]})
-    if approved:
-        raise ValueError(f"{len(approved)} overlay senses do not match the packaged sources")
+    if len(overlay) != len(ET.parse(root / "build/active-overlay.xml").findall("entry/sense")):
+        raise ValueError("Overlay senses do not match the packaged sources")
     enrichment.write_jsonl(public / "catalog.jsonl", catalog)
     enrichment.write_jsonl(public / "gaps.jsonl", gaps)
     counts = {kind: {"total": total, "automatically_approved": matches[kind]} for kind, total in totals.items()}
     (public / "coverage.json").write_text(json.dumps(counts, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def write_archive(root: Path, output: Path, extra: tuple[str, ...] = ()) -> None:
+def write_archive(root: Path, output: Path, extra: tuple[str, ...] = DEFAULT_OVERLAYS) -> None:
     with zipfile.ZipFile(output, "w") as archive:
         hashes = []
         for name in (*PROJECT_FILES, *DATASETS, *OUTPUTS, *extra):
@@ -89,12 +86,15 @@ def write_archive(root: Path, output: Path, extra: tuple[str, ...] = ()) -> None
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--development-no-overlays", action="store_true",
+                        help="Explicit development-only opt-out from the default pilot and quality editions")
+    args = parser.parse_args()
     destination = Path("releases/kindle-svensk-ordbok-preview.zip")
     destination.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as directory:
         root = Path(directory)
-        extra = tuple(n for n in ("data/overlays/pilot-approved.xml", "data/overlays/quality-overlay.xml")
-                      if Path(n).is_file())
+        extra = () if args.development_no_overlays else DEFAULT_OVERLAYS
         for name in (*PROJECT_FILES, *DATASETS, *extra):
             source = Path(name)
             if source.resolve() != Path.cwd() / name or not source.is_file():

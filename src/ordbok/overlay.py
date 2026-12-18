@@ -147,7 +147,10 @@ def build_overlay(candidates_path: Path, validations_path: Path, output: Path, g
         approved_ids = {item["request_id"] for item in approved}
         attempted = read_jsonl(catalog_path) if catalog_path else list(candidates.values())
         errors_path = candidates_path.with_suffix(".errors.jsonl")
-        generation_error_ids = {item.get("request_id") for item in read_jsonl(errors_path)} if errors_path.exists() else set()
+        errors = read_jsonl(errors_path) if errors_path.exists() else []
+        if any(item.get("generation_run_id") != generation_run for item in errors):
+            raise ContractError("generation run mismatch in errors report")
+        generation_error_ids = {item.get("request_id") for item in errors}
         gaps = []
         for item in attempted:
             request_id = item.get("request_id")
@@ -159,6 +162,7 @@ def build_overlay(candidates_path: Path, validations_path: Path, output: Path, g
                 status = "missing-generation-response"
             else:
                 status = validation_status.get(str(request_id), "validation-pending")
-            gaps.append({"request_id": request_id, "status": status, "entry": item.get("entry"), "sense_id": item.get("sense_id"),
+            gaps.append({"request_id": request_id, "generation_run_id": generation_run, "validation_run_id": validation_run,
+                         "status": status, "entry": item.get("entry"), "sense_id": item.get("sense_id"),
                          **{key: item[key] for key in REQUEST_METADATA if key in item}})
         write_jsonl(gap_report, gaps)

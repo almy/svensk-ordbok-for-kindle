@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from ordbok.enrichment_common import (
     CONTENT_FIELDS, ContractError, REQUEST_METADATA, REQUIRED_CHECKS, RESPONSE_FIELDS,
@@ -43,7 +44,7 @@ def import_generation(requests_path: Path, responses_path: Path, output: Path, r
             candidate["candidate_hash"] = digest_json(candidate)
             accepted.append(candidate)
         except ContractError as error:
-            errors.append({"request_id": row.get("request_id"), "issue": str(error)})
+            errors.append({"request_id": row.get("request_id"), "generation_run_id": run_id, "issue": str(error)})
     write_jsonl(output, accepted)
     write_jsonl(output.with_suffix(".errors.jsonl"), errors)
     if errors and strict:
@@ -66,21 +67,58 @@ def emit_validation(candidates_path: Path, output: Path, generation_run: str, va
 
 ENTRY_LEVEL_ORDER = ("entry-overview", "pronunciation-hint", "word-family")
 
-def prune_rejected(gaps_path: Path, error_paths: list[Path], prune_paths: list[Path], generation_paths: list[Path] | None = None, validation_paths: list[Path] | None = None) -> int:
+def _check_run_rows(rows: list[dict], path: Path, generation_run: str, validation_run: str,
+                    *, generation_response: bool = False, validation: bool = False) -> None:
+    for row in rows:
+        if (not isinstance(row.get("request_id"), str) or not row["request_id"].strip()
+                or row.get("run_id" if generation_response else "generation_run_id") != generation_run
+                or (validation and row.get("validation_run_id") != validation_run)):
+            raise ContractError(
+                f"run identity mismatch in {path}; no responses changed. "
+                "Use the generation/validation run IDs recorded in this cache, or explicitly copy "
+                "verified responses to the matching run paths. Never delete paid caches to bypass this check.")
+
+def verify_run_cache(generation_paths: list[Path], validation_paths: list[Path],
+                     generation_run: str, validation_run: str) -> list[tuple[Path, list[dict], bool]]:
+    if not generation_run or not validation_run or generation_run == validation_run:
+        raise ContractError("distinct generation and validation run IDs are required")
+    if {path.resolve() for path in generation_paths} & {path.resolve() for path in validation_paths}:
+        raise ContractError("generation and validation response paths must differ")
+    checked = []
+    for paths, generation_response in ((generation_paths, True), (validation_paths, False)):
+        for path in paths:
+            if path.exists():
+                rows = read_jsonl(path)
+                _check_run_rows(rows, path, generation_run, validation_run,
+                                generation_response=generation_response, validation=not generation_response)
+                checked.append((path, rows, generation_response))
+    return checked
+
+
+def prune_rejected(gaps_path: Path, error_paths: list[Path], prune_paths: list[Path],
+                   generation_paths: list[Path] | None = None, validation_paths: list[Path] | None = None,
+                   *, generation_run: str, validation_run: str) -> int:
     """Drop only the artifacts needed to retry each explicit gap state."""
     gap_rows = read_jsonl(gaps_path) if gaps_path.exists() else []
+    _check_run_rows(gap_rows, gaps_path, generation_run, validation_run, validation=True)
     regenerate = {row["request_id"] for row in gap_rows if row.get("status") in {"rejected", "generation-contract-error"}}
-    revalidate = {row["request_id"] for row in gap_rows if row.get("status") in {"rejected", "stale-validation"}}
+    revalidate = {row["request_id"] for row in gap_rows if row.get("status") == "stale-validation"}
     for path in error_paths:
         if path.exists():
-            regenerate |= {row["request_id"] for row in read_jsonl(path) if row.get("request_id")}
-    if regenerate:
-        for path in [*prune_paths, *(generation_paths or [])]:
-            if path.exists():
-                write_jsonl(path, [row for row in read_jsonl(path) if row.get("request_id") not in regenerate])
+            errors = read_jsonl(path)
+            _check_run_rows(errors, path, generation_run, validation_run)
+            regenerate.update(row["request_id"] for row in errors)
+    # Preflight every input before touching any response file, including files
+    # whose IDs happen not to intersect the current gaps.
+    responses = verify_run_cache(prune_paths + (generation_paths or []), validation_paths or [],
+                                 generation_run, validation_run)
     validation_stale = regenerate | revalidate
-    if validation_stale:
-        for path in validation_paths or []:
-            if path.exists():
-                write_jsonl(path, [row for row in read_jsonl(path) if row.get("request_id") not in validation_stale])
-    return len(regenerate | revalidate)
+    for path, rows, generation in responses:
+        stale = regenerate if generation else validation_stale
+        if not stale or not any(row["request_id"] in stale for row in rows):
+            continue
+        with TemporaryDirectory(dir=path.parent) as directory:
+            replacement = Path(directory) / path.name
+            write_jsonl(replacement, (row for row in rows if row["request_id"] not in stale))
+            replacement.replace(path)
+    return len(validation_stale)

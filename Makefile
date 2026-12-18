@@ -26,34 +26,45 @@ MODEL ?= $(if $(filter claude,$(PROVIDER)),$(CLAUDE_MODEL),$(if $(filter copilot
 PILOT_DIR ?= $(BUILD_DIR)/pilot-$(PROVIDER)-v4
 REVIEW ?= $(BUILD_DIR)/editorial-review-$(if $(QUALITY),quality,balanced).jsonl
 CATALOG := $(BUILD_DIR)/catalog-v4.jsonl
+INVENTORY := $(BUILD_DIR)/inventory.xml
 OVERLAY := $(BUILD_DIR)/active-overlay.xml
-DELTA ?= $(wildcard data/overlays/pilot-approved.xml)
-QUALITY ?= $(if $(filter data/overlays/pilot-approved.xml,$(DELTA)),$(wildcard data/overlays/quality-overlay.xml))
+# Missing approved inputs must fail closed. DELTA= QUALITY= remains an explicit
+# development opt-out; custom experimental deltas do not select the quality edition.
+DELTA ?= data/overlays/pilot-approved.xml
+QUALITY ?= $(if $(filter data/overlays/pilot-approved.xml,$(DELTA)),data/overlays/quality-overlay.xml)
+QUALITY_MANIFEST ?= data/overlays/approved-sha256.json
 BASELINE ?= $(BUILD_DIR)/baseline/svsv.epub
 
+RUN_DIR ?= $(BUILD_DIR)/runs/$(GENERATION_RUN)/$(VALIDATION_RUN)
+EXPERIMENT_BUILD ?= $(RUN_DIR)/edition
+EXPERIMENT_DIST ?= $(RUN_DIR)/dist
+# Preserve paid response caches at their established paths. The cache preflight
+# verifies both lineages before any model process can run.
 GEN_REQUESTS := $(BUILD_DIR)/$(GENERATION_RUN)-requests.jsonl
 GEN_RESPONSES := $(BUILD_DIR)/$(GENERATION_RUN)-responses.jsonl
-CANDIDATES := $(BUILD_DIR)/$(GENERATION_RUN)-candidates.jsonl
+CANDIDATES := $(RUN_DIR)/candidates.jsonl
 VAL_REQUESTS := $(BUILD_DIR)/$(VALIDATION_RUN)-requests.jsonl
 VAL_RESPONSES := $(BUILD_DIR)/$(VALIDATION_RUN)-responses.jsonl
+RUN_OVERLAY := $(RUN_DIR)/approved.xml
+GAPS := $(RUN_DIR)/gaps.jsonl
 KIND_FLAGS := $(foreach kind,$(SOURCE_KINDS),--source-kind $(kind))
 BASIC_MODEL_FLAG := --model $(if $(filter codex,$(PROVIDER)),$(CODEX_MODEL_BASIC),$(MODEL))
 FULL_MODEL_FLAG := --model $(MODEL)
 BATCH_FLAGS := --provider $(PROVIDER) --chunk-size $(CHUNK_SIZE) --parallel $(PARALLEL)
 
-.PHONY: all sources supplements pilot pilot-smoke benchmark enrich enrichment-requests generate candidates validation-requests validate enrichment-overlay retry-gaps status watch editorial-review audit-release preview-archive kindle test clean distclean
+.PHONY: all sources supplements pilot pilot-smoke benchmark enrich check-run-cache enrichment-requests generate candidates validation-requests validate enrichment-overlay retry-gaps status watch editorial-review audit-release preview-archive kindle test clean distclean
 
 all: $(DIST_DIR)/svsv.epub
 
-$(DIST_DIR)/svsv.epub: $(BUILD_DIR)/inventory.xml $(OVERLAY) $(DIST_DIR)/copyright.html data/linguistic/collocations.json
-	$(PYTHON) -m ordbok.learner render --build $(BUILD_DIR) --dist $(DIST_DIR) --overlay $(OVERLAY)
+$(DIST_DIR)/svsv.epub: $(INVENTORY) $(OVERLAY) $(DIST_DIR)/copyright.html data/linguistic/collocations.json
+	$(PYTHON) -m ordbok.learner render --build $(BUILD_DIR) --sources $(SOURCE_DIR) --inventory $(INVENTORY) --dist $(DIST_DIR) --overlay $(OVERLAY)
 
 $(BUILD_DIR)/inventory.xml: $(BUILD_DIR)/lexin_utf8.xml $(SOURCE_DIR)/swe_eng.xml $(SOURCE_DIR)/swe_swe.xml $(SOURCE_DIR)/supplements.xml $(PACKAGE_FILES) data/sources/resources-lock.json data/linguistic/learner-notes.json data/sources/source-lock.json
 	$(PYTHON) -m ordbok.learner prepare --build $(BUILD_DIR) --sources $(SOURCE_DIR)
 
 .PHONY: check-overlay
-$(OVERLAY): $(CATALOG) $(PACKAGE_FILES) data/overlays/enrichment-overlay.xml $(DELTA) $(QUALITY) check-overlay
-	$(PYTHON) -m ordbok.learner merge --build $(BUILD_DIR) $(if $(DELTA),--delta $(DELTA)) $(if $(QUALITY),--quality $(QUALITY))
+$(OVERLAY): $(CATALOG) $(PACKAGE_FILES) data/overlays/enrichment-overlay.xml $(DELTA) $(QUALITY) $(if $(QUALITY),$(QUALITY_MANIFEST)) check-overlay
+	$(PYTHON) -m ordbok.learner merge --build $(BUILD_DIR) --catalog $(CATALOG) $(if $(DELTA),--delta $(DELTA)) $(if $(QUALITY),--quality $(QUALITY) --quality-manifest $(QUALITY_MANIFEST))
 
 $(SOURCE_DIR)/supplements.xml: | $(SOURCE_DIR)/swe_swe.xml
 	$(PYTHON) -m ordbok.resources --output $@ --sources $(SOURCE_DIR)
@@ -75,7 +86,7 @@ $(DIST_DIR)/copyright.html: $(BUILD_DIR)/lexin_licens.txt $(PACKAGE_FILES) data/
 sources:
 	$(PYTHON) -m ordbok.enrichment sources --manifest data/sources/source-lock.json --directory $(SOURCE_DIR) --update-lock
 
-$(CATALOG): $(BUILD_DIR)/inventory.xml $(PACKAGE_FILES)
+$(CATALOG): $(INVENTORY) $(PACKAGE_FILES)
 	$(PYTHON) -m ordbok.enrichment prepare --lexin $< --output $@
 
 pilot pilot-smoke: $(CATALOG)
@@ -87,14 +98,15 @@ benchmark: all
 # One command for the whole enrichment cycle; every stage is resumable, so
 # interrupt anytime and run `make enrich` again to continue where it stopped.
 enrich: enrichment-overlay
-	@$(MAKE) --no-print-directory all DELTA=$(BUILD_DIR)/$(GENERATION_RUN)-approved.xml
+	@$(MAKE) --no-print-directory all BUILD_DIR=$(EXPERIMENT_BUILD) DIST_DIR=$(EXPERIMENT_DIST) INVENTORY=$(INVENTORY) CATALOG=$(CATALOG) DELTA=$(RUN_OVERLAY) QUALITY=
 	@$(MAKE) --no-print-directory status
-	@echo "Rejected senses are listed in $(BUILD_DIR)/gaps-v4.jsonl; run 'make retry-gaps enrich' to regenerate them."
+	@echo "Experimental EPUB: $(EXPERIMENT_DIST)/svsv.epub"
+	@echo "Run gaps: $(GAPS); run 'make retry-gaps enrich' with the same run IDs to retry."
 
 # Reads on-disk build artifacts directly, so it works from another terminal
 # while `make enrich` is still running in the background.
 status:
-	@$(PYTHON) -m ordbok.enrichment status --catalog $(CATALOG) --requests $(GEN_REQUESTS) --responses $(GEN_RESPONSES) --candidates $(CANDIDATES) --val-requests $(VAL_REQUESTS) --val-responses $(VAL_RESPONSES) --overlay $(OVERLAY) --gaps $(BUILD_DIR)/gaps-v4.jsonl
+	@$(PYTHON) -m ordbok.enrichment status --catalog $(CATALOG) --requests $(GEN_REQUESTS) --responses $(GEN_RESPONSES) --candidates $(CANDIDATES) --val-requests $(VAL_REQUESTS) --val-responses $(VAL_RESPONSES) --overlay $(OVERLAY) --gaps $(GAPS)
 
 # Re-prints status every 5 minutes (with a live countdown) until no
 # `make enrich`/src/ordbok/codex_batch.py process is running anymore (or Ctrl-C).
@@ -115,7 +127,10 @@ watch:
 		printf "\r"; \
 	done
 
-enrichment-requests: $(CATALOG)
+check-run-cache:
+	$(PYTHON) -m ordbok.enrichment verify-run-cache --generation-run $(GENERATION_RUN) --validation-run $(VALIDATION_RUN) --generation-response $(GEN_RESPONSES) --validation-response $(VAL_RESPONSES)
+
+enrichment-requests: $(CATALOG) check-run-cache
 	$(PYTHON) -m ordbok.enrichment emit-generation --catalog $< --output $(GEN_REQUESTS) --run-id $(GENERATION_RUN)
 
 # Claude/Copilot use MODEL for both depths; Codex sends basic-depth senses
@@ -140,10 +155,10 @@ validate: validation-requests
 	$(PYTHON) -m ordbok.codex_batch validate --input $(VAL_REQUESTS) --output $(VAL_RESPONSES) $(BATCH_FLAGS) --depth full $(FULL_MODEL_FLAG)
 
 enrichment-overlay: validate
-	$(PYTHON) -m ordbok.enrichment build-overlay --catalog $(CATALOG) --candidates $(CANDIDATES) --validations $(VAL_RESPONSES) --output $(BUILD_DIR)/$(GENERATION_RUN)-approved.xml --gap-report $(BUILD_DIR)/gaps-v4.jsonl --generation-run $(GENERATION_RUN) --validation-run $(VALIDATION_RUN) --generation-metadata $(GEN_RESPONSES:.jsonl=.metadata.json) --validation-metadata $(VAL_RESPONSES:.jsonl=.metadata.json)
+	$(PYTHON) -m ordbok.enrichment build-overlay --catalog $(CATALOG) --candidates $(CANDIDATES) --validations $(VAL_RESPONSES) --output $(RUN_OVERLAY) --gap-report $(GAPS) --generation-run $(GENERATION_RUN) --validation-run $(VALIDATION_RUN) --generation-metadata $(GEN_RESPONSES:.jsonl=.metadata.json) --validation-metadata $(VAL_RESPONSES:.jsonl=.metadata.json)
 
 retry-gaps:
-	$(PYTHON) -m ordbok.enrichment prune-rejected --gaps $(BUILD_DIR)/gaps-v4.jsonl --errors $(CANDIDATES:.jsonl=.errors.jsonl) --generation-response $(GEN_RESPONSES) --validation-response $(VAL_RESPONSES)
+	$(PYTHON) -m ordbok.enrichment prune-rejected --gaps $(GAPS) --errors $(CANDIDATES:.jsonl=.errors.jsonl) --generation-response $(GEN_RESPONSES) --validation-response $(VAL_RESPONSES) --generation-run $(GENERATION_RUN) --validation-run $(VALIDATION_RUN)
 
 # Previewer 4 writes a KPF or MOBI, depending on the book.
 kindle: all

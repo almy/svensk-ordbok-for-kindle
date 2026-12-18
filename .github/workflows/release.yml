@@ -9,30 +9,29 @@ permissions:
   contents: read
 
 jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
   release:
+    needs: checks
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
-      - name: Test and build the dictionary
+      - name: Verify the release download matches a fresh quality build
         run: |
-          make test
           make
-      - name: Prepare downloads
-        run: |
-          cp dist/svsv.epub svensk-ordbok.epub
-          sha256sum svensk-ordbok.epub > SHA256SUMS
+          cmp dist/svsv.epub release/svensk-ordbok.epub
       - name: Create a draft for manual review
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" svensk-ordbok.epub SHA256SUMS \
+          gh release create "$GITHUB_REF_NAME" release/svensk-ordbok.epub release/SHA256SUMS \
             --verify-tag --draft --prerelease \
             --title "Svensk-svensk ordbok $GITHUB_REF_NAME (preview)" \
             --notes "Download svensk-ordbok.epub for conversion with Kindle Previewer. SHA256SUMS lets you verify the download.

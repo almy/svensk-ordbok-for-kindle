@@ -7,12 +7,26 @@ can also look up compounds like *kaffekoppen* and idioms.
 Alongside the LEXIN definitions, you'll find explanations in plain Swedish,
 examples, usage notes and, where available, English translations.
 
+## Inside the dictionary
 
-### Install on a Kindle e-reader
+In *lite väl dyrt*, **väl** means “too”. In *du kommer väl?*, it turns
+a statement into a request for confirmation. The entry for **kommer på**
+shows how the same verb can mean catching someone in the act or coming up
+with an idea.
+
+<p>
+  <a href="docs/screenshots/val.png"><img src="docs/screenshots/val.png" width="49%" alt="Three meanings of väl, with Swedish examples and the English translations well, too and surely."></a>
+  <a href="docs/screenshots/kommer-pa.png"><img src="docs/screenshots/kommer-pa.png" width="49%" alt="The entry for kommer på contrasts catching someone cheating with coming up with a solution."></a>
+</p>
+
+These excerpts are rendered from the EPUB. The layout on a Kindle may differ.
+Select either image to enlarge it.
+
+## Install on a Kindle e-reader
 
 This dictionary is designed for Kindle e-readers. You'll need a USB data cable and a Kindle-compatible dictionary file.
 
-#### 1. Prepare the dictionary
+### 1. Prepare the dictionary
 
 Download the [latest release](https://github.com/almy/svensk-ordbok-for-kindle/releases).
 
@@ -32,7 +46,7 @@ If only an EPUB is available:
 > Use a USB connection for installation. Wireless delivery through Send
 > to Kindle hasn't been verified to preserve dictionary functionality.
 
-#### 2. Transfer the dictionary
+### 2. Transfer the dictionary
 
 1. Connect your Kindle to your computer using a USB data cable.
 2. Open your Kindle's storage.
@@ -45,7 +59,7 @@ If only an EPUB is available:
 > directly in Finder. Use the USB File Manager in Amazon's Send to
 > Kindle application. See [Amazon's USB file transfer instructions](https://www.amazon.com/gp/help/customer/display.html?nodeId=TCUBEdEkbIhK07ysFu).
 
-#### 3. Select the dictionary
+### 3. Select the dictionary
 
 1. Open **Settings** on your Kindle.
 2. Navigate to **Language & Dictionaries > Dictionaries**.
@@ -55,7 +69,7 @@ If only an EPUB is available:
 The exact menu location may vary depending on your Kindle model,
 firmware version, and interface language.
 
-#### 4. Verify installation
+### 4. Verify installation
 
 Open a Swedish book and press and hold a word to look it up.
 
@@ -72,7 +86,7 @@ Try the following examples:
 You can also try selecting a multiword expression such as *skynda på*
 or *komma på*. Support for multiword lookup may vary by device.
 
-#### Compatibility
+### Compatibility
 
 This project targets Kindle e-readers, including Kindle, Kindle Paperwhite,
 Kindle Oasis, Kindle Colorsoft, and Kindle Scribe.
@@ -84,7 +98,7 @@ across all models and firmware versions.
 Compatibility with Kindle applications for iOS, Android, Windows,
 and macOS has not been verified.
 
-#### Troubleshooting
+### Troubleshooting
 
 If the dictionary doesn't appear or word lookup doesn't work:
 
@@ -100,15 +114,13 @@ If the problem persists, [open an issue](https://github.com/almy/svensk-ordbok-f
 and include your Kindle model, firmware version, installation method,
 and an example of a word that didn't resolve correctly.
 
-#### References
+### References
 
 - [Amazon's Kindle dictionary guidelines](https://kdp.amazon.com/en_US/help/topic/G2HXJS944GL88DNV)
 - [Kindle Previewer user guide](https://driz46fl8b4jf.cloudfront.net/UserGuideKPR4_EN.pdf)
 - [Amazon's USB file transfer instructions](https://www.amazon.com/gp/help/customer/display.html?nodeId=TCUBEdEkbIhK07ysFu)
 
-
-
-## Build and install
+## Build from source
 
 You'll need Python 3.11, Make, `unzip`, `iconv` and `sed`. From the project
 root, run:
@@ -128,16 +140,8 @@ XHTML files. To check conversion with Kindle Previewer 4, run `make kindle`.
 If Previewer isn't at the [default location](Makefile), set `KINDLE_PREVIEWER`
 to the path of its command-line executable.
 
-### Install on Kindle
-
-If your version of Kindle Previewer supports MOBI export:
-
-1. Open the downloaded EPUB or your local `dist/svsv.opf` in Previewer
-   and choose **File > Export > MOBI**.
-2. Copy the exported file to the Kindle's `documents` or `dictionaries` folder.
-3. In the Kindle dictionary settings, select *Svensk-svensk ordbok* for Swedish.
-4. Try looking up *abonnerade*, *händerna*, *skynda på* and *kaffekoppen*
-   in a Swedish book.
+To [install your build](#install-on-a-kindle-e-reader), use `dist/svsv.epub`
+or `dist/svsv.opf` in Previewer instead of the downloaded EPUB.
 
 ### Try a sentence on your computer
 
@@ -168,7 +172,13 @@ without changing the source dictionaries. The default build and preview
 archive use [quality-overlay.xml](data/overlays/quality-overlay.xml).
 This file replaces the original and pilot overlays so rejected explanations
 don't slip back into the book. The build checks the hashes of the catalog
-and the combined overlays before applying the replacement.
+and the combined overlays before applying the replacement. If the pilot or
+quality file is missing, the default build stops rather than silently
+switching editions.
+
+The [checksum manifest](data/overlays/approved-sha256.json) pins the approved
+edition. Update it only after reviewing a replacement, not to bypass a
+failed build.
 
 The [linguistic review](src/ordbok/linguistic.py) checks existing material
 and allows up to two rounds of revision and independent AI review. Meanings
@@ -196,6 +206,10 @@ See `build/migration.json` for unresolved matches between editions and
 `build/english-alignment.json` for translation counts. Approvals without
 a current match appear in `build/unmatched-approvals.jsonl` and stay in the
 original overlay.
+
+`build/rendering-omissions.json` lists entries skipped during rendering and
+whether their spelling is still searchable through another entry. Suggested
+spellings are for review only. They don't change the Kindle index.
 
 Run `make supplements` to rebuild `data/sources/supplements.xml` from the
 files in `data/sources/extra/`. The FrameNet and Constructicon links in
@@ -250,13 +264,17 @@ a new `PILOT_DIR`. The pilot doesn't replace the published files.
 
 ### Run the full catalog
 
-`make enrich` generates text for LEXIN entries, compounds
-and idioms, checks the responses, then runs a separate blind review. It
-writes `build/<generation-run>-approved.xml` and builds a dictionary with it.
+`make enrich` generates text for LEXIN entries, compounds and idioms,
+checks the responses, then runs a separate blind review. Its experimental
+dictionary stays separate from the default `dist/svsv.epub`.
+Look in `build/runs/<generation-run>/<validation-run>/` for `approved.xml`,
+`gaps.jsonl` and `dist/svsv.epub`. Saved model responses keep their existing
+paths under `build/` so you can resume without paying for the same work twice.
 
-Repeat the command with the same provider to resume. To retry rejected
-items, use `make retry-gaps enrich` with that same provider.
-Changing the prompt or model requires a compatible response file.
+To resume, use the same provider, model and run names. Run `make retry-gaps`
+before `make enrich` to retry rejected items. Don't reuse a gap report from
+another run. `make status` distinguishes missing learner text in the
+dictionary from the results of a particular run.
 
 The [Makefile](Makefile) defines `GENERATION_RUN` and `VALIDATION_RUN` for
 run names, `CHUNK_SIZE` for requests per call and `MODEL` for full-depth
@@ -294,24 +312,29 @@ Previewer and test lookups on a Kindle before release.
 
 ### Publish a preview
 
-After pushing the commit you want to release, tag it and push the tag.
-For the first preview:
+Before tagging a new edition, build it with plain `make`. If the dictionary
+changed, update both files in `release/` and commit them together:
 
 ```sh
-git tag v0.1.0
-git push origin v0.1.0
+cp dist/svsv.epub release/svensk-ordbok.epub
+(cd release && shasum -a 256 svensk-ordbok.epub > SHA256SUMS)
 ```
 
-The [release workflow](.github/workflows/release.yml) runs the tests, builds
-the dictionary and creates a draft pre-release with `svensk-ordbok.epub`
-and `SHA256SUMS`. It doesn't run the editorial audit or publish the draft.
+[CI](.github/workflows/ci.yml) runs the tests on branch pushes and pull
+requests. It checks the committed EPUB's checksum and looks for the expected
+headword and part of speech in each contextual example.
+
+Push a new version tag such as `v0.2.0` to start the
+[release workflow](.github/workflows/release.yml). It repeats the CI checks
+and compares a fresh build byte for byte with the committed EPUB. Only a
+match can create a draft pre-release. This doesn't run the editorial audit
+or publish the draft.
 
 Review the draft in [GitHub Releases](https://github.com/almy/svensk-ordbok-for-kindle/releases).
 If you have a device-tested `svensk-ordbok.mobi` for the same edition,
 download the draft EPUB, run `shasum -a 256 svensk-ordbok.epub svensk-ordbok.mobi > SHA256SUMS`
 and replace the checksum file when you attach the MOBI. Publish the
-pre-release manually. To update the README download, commit the new
-`svensk-ordbok.epub` and its `SHA256SUMS` together in `release/`.
+pre-release manually.
 
 ## Credits and licenses
 

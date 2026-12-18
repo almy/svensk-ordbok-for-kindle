@@ -8,6 +8,7 @@ import unicodedata
 import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter
+from html import unescape
 from pathlib import Path
 from typing import Any, Iterable, TextIO
 
@@ -16,7 +17,7 @@ from ordbok.transform_common import (
 )
 from ordbok.lexical import (
     attr, child_text, compound_field_headword, entry_initial, esc, example_key,
-    headword_variants, inflection_forms, lookup_form, prepared_lemmas, reader_lemma,
+    headword_variants, inflection_forms, lemma_source_hash, lookup_form, prepared_lemmas, reader_lemma,
     split_headword, strip_lexin_markup, swedish_sort_key, text, unique,
 )
 from ordbok.pronunciation import decode_valency, decode_word_stress, lexin_to_ipa
@@ -339,8 +340,80 @@ def render_dictionary(lemmas: Iterable[ET.Element], out: TextIO, overlay_path: P
 
     out.write(DOCUMENT_FOOTER)
 
-def render_dictionary_files(lemmas: Iterable[ET.Element], output_dir: Path, overlay_path: Path | None = None, max_bytes: int = 5_000_000, english_glosses: dict[tuple[str, str], list[list[str]]] | None = None, english_idioms: dict[tuple[str, str], str] | None = None) -> list[Path]:
-    """Split XHTML by Swedish initial, adding continuations below max_bytes."""
+def _index_key(value: str) -> str:
+    return unicodedata.normalize("NFC", value).casefold()
+
+
+def _spelling_evidence(source: Path | None, spellings: set[str]) -> dict[str, list[dict[str, Any]]]:
+    """Only explicit source-language alternatives establish spelling aliases."""
+    matches: dict[str, list[dict[str, Any]]] = {}
+    if source is None or not source.is_file() or not spellings:
+        return matches
+    for _, word in ET.iterparse(source):
+        if word.tag != "Word":
+            continue
+        target = word.get("Value", "")
+        for alternate in word.findall("BaseLang/Alternate"):
+            spelling = _index_key(text(alternate))
+            if spelling in spellings and target:
+                matches.setdefault(spelling, []).append({
+                    "target": target,
+                    "source": str(source),
+                    "word_id": word.get("ID"),
+                    "part_of_speech": word.get("Type", ""),
+                    "field": "BaseLang/Alternate",
+                    "value": text(alternate),
+                })
+        word.clear()
+    return matches
+
+
+def _write_omission_report(
+    path: Path, omitted: list[dict[str, Any]], indexed: set[str], total: int,
+    alias_source: Path | None,
+) -> None:
+    missing = {_index_key(row["lookup"]) for row in omitted if row["lookup"]}
+    evidence = _spelling_evidence(alias_source, missing - indexed)
+    for row in omitted:
+        key = _index_key(row["lookup"])
+        row["indexed"] = bool(key) and key in indexed
+        if row["indexed"]:
+            row["alias"] = {"status": "already-indexed"}
+            continue
+        candidates = evidence.get(key, [])
+        targets = {_index_key(candidate["target"]) for candidate in candidates}
+        if len(targets) == 1 and key not in targets:
+            row["alias"] = {
+                "status": "verified",
+                "target": candidates[0]["target"],
+                "target_indexed": next(iter(targets)) in indexed,
+                "evidence": candidates,
+            }
+        else:
+            row["alias"] = {
+                "status": "unresolved",
+                "reason": "No unambiguous explicit spelling alternative in the supplied cached source.",
+            }
+    report = {
+        "schema_version": 1,
+        "inventory_entries": total,
+        "rendered_entries": total - len(omitted),
+        "omitted_entries": len(omitted),
+        "indexed_omissions": sum(row["indexed"] for row in omitted),
+        "unindexed_omissions": sum(not row["indexed"] for row in omitted),
+        "aliases_applied": False,
+        "omissions": omitted,
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def render_dictionary_files(lemmas: Iterable[ET.Element], output_dir: Path, overlay_path: Path | None = None, max_bytes: int = 5_000_000, english_glosses: dict[tuple[str, str], list[list[str]]] | None = None, english_idioms: dict[tuple[str, str], str] | None = None, *, omission_report: Path | None = None, alias_source: Path | None = None) -> list[Path]:
+    """Split XHTML; optionally report every skipped entry without changing lookup keys.
+
+    Alias suggestions require explicit alternatives in a cached Lexin English
+    source and are diagnostic only. The report is not included in the EPUB.
+    """
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "dictionary.css").write_text(DICTIONARY_CSS, encoding="utf-8")
     items = sorted(prepared_lemmas(lemmas, overlay_path, english_glosses, english_idioms), key=lambda item: swedish_sort_key(item[0]))
@@ -348,6 +421,8 @@ def render_dictionary_files(lemmas: Iterable[ET.Element], output_dir: Path, over
     for item in items:
         groups.setdefault(entry_initial(item[0]) or "other", []).append(item)
     paths: list[Path] = []
+    omitted: list[dict[str, Any]] = []
+    indexed: set[str] = set()
     entry_id = 1
     overhead = len((document_header() + DOCUMENT_FOOTER).encode("utf-8"))
     for initial, group in groups.items():
@@ -364,6 +439,22 @@ def render_dictionary_files(lemmas: Iterable[ET.Element], output_dir: Path, over
             paths.append(path); chunks = []; size = overhead; part += 1
         for lemma, enrichments in group:
             rendered = render_entry(lemma, entry_id, enrichments, english_glosses)
+            if omission_report is not None:
+                if rendered:
+                    indexed.update(
+                        _index_key(unescape(value))
+                        for value in re.findall(r'<idx:(?:orth|iform) value="([^"]*)"', rendered)
+                    )
+                else:
+                    form = child_text(reader_lemma(lemma), "form")
+                    omitted.append({
+                        "entry_id": entry_id,
+                        "headword": form,
+                        "lookup": unicodedata.normalize("NFC", lookup_form(form)),
+                        "source_kind": lemma.get("source-kind"),
+                        "source_hash": lemma_source_hash(lemma),
+                        "reason": "missing-form" if not form else "no-visible-content",
+                    })
             encoded = len((rendered + "\n").encode("utf-8"))
             if chunks and size + encoded > max_bytes:
                 flush()
@@ -372,6 +463,8 @@ def render_dictionary_files(lemmas: Iterable[ET.Element], output_dir: Path, over
             chunks.append(rendered); size += encoded; entry_id += 1
         if chunks:
             flush()
+    if omission_report is not None:
+        _write_omission_report(omission_report, omitted, indexed, len(items), alias_source)
     return paths
 
 def render_opf(paths: Iterable[Path], out: TextIO) -> None:

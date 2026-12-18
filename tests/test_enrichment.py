@@ -472,14 +472,72 @@ class EnrichmentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             gaps = root / "gaps.jsonl"
-            enrichment.write_jsonl(gaps, [{"request_id": "enr-bad", "status": "rejected"}, {"request_id": "enr-missing", "status": "missing-response"}])
+            lineage = {"generation_run_id": "g", "validation_run_id": "v"}
+            enrichment.write_jsonl(gaps, [{**lineage, "request_id": "enr-bad", "status": "rejected"}, {**lineage, "request_id": "enr-missing", "status": "missing-response"}])
             errors = root / "candidates.errors.jsonl"
-            enrichment.write_jsonl(errors, [{"request_id": "enr-broken", "issue": "stale source hash"}])
+            enrichment.write_jsonl(errors, [{"request_id": "enr-broken", "generation_run_id": "g", "issue": "stale source hash"}])
             responses = root / "responses.jsonl"
-            enrichment.write_jsonl(responses, [{"request_id": rid} for rid in ("enr-bad", "enr-broken", "enr-good")])
-            pruned = enrichment.prune_rejected(gaps, [errors], [responses])
+            enrichment.write_jsonl(responses, [{"request_id": rid, "run_id": "g"} for rid in ("enr-bad", "enr-broken", "enr-good")])
+            pruned = enrichment.prune_rejected(gaps, [errors], [responses], generation_run="g", validation_run="v")
             self.assertEqual(pruned, 2)
             self.assertEqual([row["request_id"] for row in enrichment.read_jsonl(responses)], ["enr-good"])
+
+    def test_retry_preflights_every_lineage_before_any_write(self):
+        with tempfile.TemporaryDirectory(dir=".") as directory:
+            root = Path(directory)
+            paths = [root / name for name in ("gaps.jsonl", "errors.jsonl", "generation.jsonl", "validation.jsonl")]
+            good = [
+                {"request_id": "r", "generation_run_id": "g", "validation_run_id": "v", "status": "rejected"},
+                {"request_id": "r", "generation_run_id": "g", "issue": "bad content"},
+                {"request_id": "r", "run_id": "g"},
+                {"request_id": "r", "generation_run_id": "g", "validation_run_id": "v"},
+            ]
+            for index, field in ((0, "generation_run_id"), (0, "validation_run_id"), (1, "generation_run_id"),
+                                 (2, "run_id"), (3, "generation_run_id"), (3, "validation_run_id")):
+                for value in (None, "other"):
+                    with self.subTest(index=index, field=field, value=value):
+                        for offset, (path, row) in enumerate(zip(paths, good)):
+                            enrichment.write_jsonl(path, [{**row, **({field: value} if offset == index else {})}])
+                        before = [path.read_bytes() for path in paths]
+                        with self.assertRaises(enrichment.ContractError):
+                            enrichment.prune_rejected(paths[0], [paths[1]], [], [paths[2]], [paths[3]],
+                                                      generation_run="g", validation_run="v")
+                        self.assertEqual([path.read_bytes() for path in paths], before)
+
+    def test_retry_stale_validation_preserves_paid_generation(self):
+        with tempfile.TemporaryDirectory(dir=".") as directory:
+            root = Path(directory)
+            gaps, generation, validation = (root / name for name in ("gaps.jsonl", "gen.jsonl", "val.jsonl"))
+            lineage = {"generation_run_id": "g", "validation_run_id": "v"}
+            enrichment.write_jsonl(gaps, [{**lineage, "request_id": "r", "status": "stale-validation"}])
+            enrichment.write_jsonl(generation, [{"request_id": "r", "run_id": "g"}])
+            enrichment.write_jsonl(validation, [{**lineage, "request_id": "r"}])
+            before = generation.read_bytes()
+            self.assertEqual(enrichment.prune_rejected(gaps, [], [], [generation], [validation],
+                             generation_run="g", validation_run="v"), 1)
+            self.assertEqual(generation.read_bytes(), before)
+            self.assertEqual(enrichment.read_jsonl(validation), [])
+
+    def test_status_uses_catalog_and_active_senses_not_metadata_or_run_gaps(self):
+        with tempfile.TemporaryDirectory(dir=".") as directory:
+            root = Path(directory)
+            row = {"request_id": "r", "sense_key": "s", "sense_id": "lexin-1", "depth": "full",
+                   "entry": {"headword": "hand", "source_hash": "h", "source_kind": "lexin"}}
+            enrichment.write_jsonl(root / "catalog.jsonl", [row])
+            enrichment.write_jsonl(root / "gaps.jsonl", [{"request_id": "r", "status": "rejected"}])
+            (root / "overlay.xml").write_text(
+                '<enrichment-overlay schema-version="2"><metadata approved-count="999"/>'
+                '<entry headword="hand" source-hash="h" source-kind="lexin"><sense id="lexin-1" kind="enrichment" '
+                f'request-id="r" sense-key="s" approval-ref="{"a" * 64}"/></entry></enrichment-overlay>', encoding="utf-8")
+            report = report_status(root / "catalog.jsonl", None, None, None, None, None, root / "overlay.xml", root / "gaps.jsonl")
+            self.assertIn("1 senses approved, 0 uncovered", report)
+            self.assertIn("run gaps:     1", report)
+            self.assertNotIn("999", report)
+            other = {**row, "request_id": "other", "sense_id": "lexin-2", "sense_key": "s2"}
+            enrichment.write_jsonl(root / "catalog.jsonl", [row, other])
+            report = report_status(root / "catalog.jsonl", None, None, None, None, None, root / "overlay.xml", None)
+            self.assertIn("1 senses approved, 1 uncovered", report)
+            self.assertIn("run gaps:     report unavailable", report)
 
     def test_status_reports_missing_and_present_artifacts(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -587,7 +645,7 @@ class EnrichmentTests(unittest.TestCase):
         import zipfile
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in (*package_preview.PROJECT_FILES, *package_preview.DATASETS, "book/svsv.epub"):
+            for name in (*package_preview.PROJECT_FILES, *package_preview.DATASETS, *package_preview.DEFAULT_OVERLAYS, "book/svsv.epub"):
                 (root / name).parent.mkdir(parents=True, exist_ok=True)
                 (root / name).touch()
             (root / "build").mkdir()
@@ -607,6 +665,8 @@ class EnrichmentTests(unittest.TestCase):
                 self.assertEqual(set(gap), {"request_id", "source_kind", "sense_id"})
                 self.assertIn("LICENSE-DATA", archive.namelist())
                 self.assertIn("ATTRIBUTION.md", archive.namelist())
+                for name in (*package_preview.DEFAULT_OVERLAYS, "data/overlays/approved-sha256.json"):
+                    self.assertIn(name, archive.namelist())
 
 
 class CodexBatchTests(unittest.TestCase):
@@ -713,7 +773,7 @@ class HardeningTests(unittest.TestCase):
             candidate["candidate_hash"] = enrichment.digest_json(candidate)
             candidates = root / "candidates.jsonl"
             enrichment.write_jsonl(candidates, [candidate])
-            enrichment.write_jsonl(candidates.with_suffix(".errors.jsonl"), [{"request_id": "broken", "issue": "bad content"}])
+            enrichment.write_jsonl(candidates.with_suffix(".errors.jsonl"), [{"request_id": "broken", "generation_run_id": "g", "issue": "bad content"}])
             enrichment.write_jsonl(root / "validations.jsonl", [])
             catalog = [
                 {"request_id": "pending", "entry": entry, "sense_id": "lexin-1"},
@@ -751,10 +811,11 @@ class HardeningTests(unittest.TestCase):
             ET.SubElement(overlay, "metadata")
             for index, kind in enumerate(("lexin", "compound", "idiom"), 1):
                 source_hash = str(index) * 64
-                row = {"request_id": f"r{index}", "entry": {"headword": f"ord{index}", "homograph": "1" if index == 1 else "", "part_of_speech": "subst.", "source_kind": kind, "source_hash": source_hash}, "sense_id": "lexin-1" if kind == "lexin" else f"{kind}-1"}
+                row = {"request_id": f"r{index}", "sense_key": f"s{index}", "entry": {"headword": f"ord{index}", "homograph": "1" if index == 1 else "", "part_of_speech": "subst.", "source_kind": kind, "source_hash": source_hash}, "sense_id": "lexin-1" if kind == "lexin" else f"{kind}-1"}
                 catalog.append(row)
-                entry = ET.SubElement(overlay, "entry", {"source-hash": source_hash, "source-kind": kind})
-                ET.SubElement(entry, "sense", {"id": row["sense_id"], "kind": "enrichment"})
+                entry = ET.SubElement(overlay, "entry", {"headword": row["entry"]["headword"], "source-hash": source_hash, "source-kind": kind})
+                ET.SubElement(entry, "sense", {"id": row["sense_id"], "kind": "enrichment", "request-id": row["request_id"],
+                                             "sense-key": row["sense_key"], "approval-ref": "a" * 64})
             enrichment.write_jsonl(root / "catalog.jsonl", catalog)
             ET.ElementTree(overlay).write(root / "overlay.xml", encoding="utf-8")
             enrichment.prepare_editorial_review(root / "catalog.jsonl", root / "overlay.xml", root / "review.jsonl", 3)

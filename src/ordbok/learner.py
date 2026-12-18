@@ -131,11 +131,26 @@ def build(source: Path, sources: Path, supplements: Path, output: Path) -> None:
     (build_dir / "evidence.json").write_text(json.dumps(dict(counts), indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-def merge(build_dir: Path, original: Path, delta: Path | None, quality: Path | None = None) -> None:
-    source = build_dir / "catalog-v4.jsonl"
+def merge(build_dir: Path, original: Path, delta: Path | None, quality: Path | None = None,
+          *, catalog_path: Path | None = None, quality_manifest: Path = Path("data/overlays/approved-sha256.json")) -> None:
+    source = catalog_path or build_dir / "catalog-v4.jsonl"
+    build_dir.mkdir(parents=True, exist_ok=True)
     output = build_dir / "active-overlay.xml"
     lock = build_dir / "active-overlay.sha256"
-    inputs = (source, original, Path(__file__), delta, quality)
+    manifest = json.loads(quality_manifest.read_text(encoding="utf-8")) if quality_manifest.exists() else {}
+    pinned_legacy = (manifest.get("schema_version") == 1 and
+                     manifest.get("overlays", {}).get("enrichment-overlay.xml") == enrichment.digest_bytes(original.read_bytes()))
+    if quality is not None:
+        if delta is not None and delta.name == "pilot-approved.xml":
+            if manifest.get("overlays", {}).get(delta.name) != enrichment.digest_bytes(delta.read_bytes()):
+                raise ValueError("Pilot overlay SHA256 does not match the approved manifest")
+        expected = manifest.get("overlays", {}).get(quality.name)
+        if (manifest.get("schema_version") != 1 or not isinstance(expected, str)
+                or not re.fullmatch(r"[0-9a-f]{64}", expected)
+                or enrichment.digest_bytes(quality.read_bytes()) != expected):
+            raise ValueError("Quality overlay SHA256 does not match the approved manifest")
+    inputs = (source, original, Path(__file__), Path(__file__).with_name("quality.py"),
+              delta, quality, quality_manifest if quality_manifest.exists() else None)
     signature = enrichment.digest_json([enrichment.digest_bytes(path.read_bytes()) if path else None for path in inputs])
     if (output.exists() and lock.exists() and lock.read_text(encoding="utf-8") ==
             signature + ":" + enrichment.digest_bytes(output.read_bytes())):
@@ -153,10 +168,17 @@ def merge(build_dir: Path, original: Path, delta: Path | None, quality: Path | N
     for entry in root.findall("entry"):
         key = entry.attrib["source-hash"], entry.attrib["source-kind"]
         for sense in entry.findall("sense"):
-            if (*key, sense.attrib["id"]) not in records:
+            row = records.get((*key, sense.attrib["id"]))
+            if row is None:
                 unmatched.append({"headword": entry.attrib["headword"], "source_kind": key[1],
                                   "source_hash": key[0], "sense_id": sense.attrib["id"]})
                 entry.remove(sense)
+            elif (sense.get("kind") != "enrichment"
+                  or not re.fullmatch(r"[0-9a-f]{64}", sense.get("approval-ref", ""))
+                  or entry.get("headword") != row["entry"]["headword"]
+                  or (not pinned_legacy and (not row.get("sense_key")
+                      or sense.get("request-id") != row["request_id"] or sense.get("sense-key") != row["sense_key"]))):
+                raise ValueError(f"Stale or unapproved original sense: {entry.get('headword')}")
         if not entry.findall("sense"):
             root.remove(entry)
         else:
@@ -177,7 +199,7 @@ def merge(build_dir: Path, original: Path, delta: Path | None, quality: Path | N
             for sense in entry.findall("sense"):
                 row = records.get((*key, sense.attrib["id"]))
                 if (row is None or sense.get("request-id") != row["request_id"] or sense.get("sense-key") != row["sense_key"]
-                        or not sense.get("approval-ref") or sense.get("kind") != "enrichment"
+                        or not re.fullmatch(r"[0-9a-f]{64}", sense.get("approval-ref", "")) or sense.get("kind") != "enrichment"
                         or row["request_id"] in seen or row["entry"]["headword"] != entry.get("headword")):
                     raise ValueError(f"Stale or unapproved pilot sense: {entry.get('headword')}")
                 seen.add(row["request_id"])
@@ -200,10 +222,19 @@ def merge(build_dir: Path, original: Path, delta: Path | None, quality: Path | N
     metadata.set("source", "LEXIN 2, LEXIN 4, Lexin English and Språkbanken resources; see ATTRIBUTION.md")
     enrichment.write_jsonl(build_dir / "unmatched-approvals.jsonl", unmatched)
     ET.indent(root)
+    base_digest = enrichment.digest_bytes(ET.tostring(root, encoding="utf-8", xml_declaration=True))
+    if pinned_legacy and base_digest != manifest.get("legacy_base_sha256"):
+        # Preserve the exact pre-review base for the published quality edition.
+        # Other development editions need explicit IDs for future review.
+        for entry in root.findall("entry"):
+            for sense in entry.findall("sense"):
+                row = records[(entry.get("source-hash"), entry.get("source-kind"), sense.get("id"))]
+                sense.set("request-id", row["request_id"])
+                sense.set("sense-key", row["sense_key"])
+        base_digest = enrichment.digest_bytes(ET.tostring(root, encoding="utf-8", xml_declaration=True))
     if quality is not None:
         # This edition is a complete replacement. Merging a delta here would
         # accidentally restore rejected senses from the historical overlay.
-        base_digest = enrichment.digest_bytes(ET.tostring(root, encoding="utf-8", xml_declaration=True))
         replacement = ET.parse(quality).getroot()
         info = replacement.find("metadata")
         if (info is None or info.get("catalog-sha256") != enrichment.digest_bytes(source.read_bytes())
@@ -220,7 +251,8 @@ def merge(build_dir: Path, original: Path, delta: Path | None, quality: Path | N
     print(f"Active senses: {metadata.get('approved-count')}; supplementary: {added}; retained only in original: {len(unmatched)}")
 
 
-def render(inventory: Path, overlay: Path, directory: Path) -> None:
+def render(inventory: Path, overlay: Path, directory: Path, *, build_dir: Path | None = None,
+           sources: Path = Path("data/sources")) -> None:
     lemmas = list(ET.parse(inventory).getroot())
     news = json.loads(Path("data/linguistic/collocations.json").read_text(encoding="utf-8"))["by_lemgram"]
     ids = Counter(lemma.get("saldo_lemgram") for lemma in lemmas)
@@ -233,7 +265,11 @@ def render(inventory: Path, overlay: Path, directory: Path) -> None:
         values = [t.child_text(x, "english") for x in lemma.findall("lexeme")]
         if any(values) or lemma.find("fallback") is not None:
             glosses[t._gloss_key(lemma)] = {"per_sense": values, "entry_level": t.child_text(lemma, "fallback")}
-    paths = t.render_dictionary_files(lemmas, directory, overlay, english_glosses=glosses)
+    paths = t.render_dictionary_files(
+        lemmas, directory, overlay, english_glosses=glosses,
+        omission_report=(build_dir or inventory.parent) / "rendering-omissions.json",
+        alias_source=sources / "swe_eng.xml",
+    )
     opf = directory / "svsv.opf"
     with opf.open("w", encoding="utf-8") as stream:
         t.render_opf(paths, stream)
@@ -245,19 +281,22 @@ def main() -> None:
     parser.add_argument("mode", choices=("prepare", "merge", "render"))
     parser.add_argument("--delta", type=Path)
     parser.add_argument("--quality", type=Path)
+    parser.add_argument("--quality-manifest", type=Path, default=Path("data/overlays/approved-sha256.json"))
+    parser.add_argument("--catalog", type=Path)
+    parser.add_argument("--inventory", type=Path)
     parser.add_argument("--build", type=Path, default=Path("build"))
     parser.add_argument("--sources", type=Path, default=Path("data/sources"))
     parser.add_argument("--dist", type=Path, default=Path("dist"))
     parser.add_argument("--overlay", type=Path, default=Path("data/overlays/enrichment-overlay.xml"))
     args = parser.parse_args()
-    inventory = args.build / "inventory.xml"
+    inventory = args.inventory or args.build / "inventory.xml"
     if args.mode == "prepare":
         enrichment.update_sources(Path("data/sources/source-lock.json"), args.sources, update_lock=False)
         build(args.build / "lexin_utf8.xml", args.sources, args.sources / "supplements.xml", inventory)
     elif args.mode == "merge":
-        merge(args.build, args.overlay, args.delta, args.quality)
+        merge(args.build, args.overlay, args.delta, args.quality, catalog_path=args.catalog, quality_manifest=args.quality_manifest)
     else:
-        render(inventory, args.overlay, args.dist)
+        render(inventory, args.overlay, args.dist, build_dir=args.build, sources=args.sources)
 
 
 if __name__ == "__main__":

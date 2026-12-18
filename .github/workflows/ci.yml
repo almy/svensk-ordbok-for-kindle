@@ -1,0 +1,36 @@
+name: Dictionary checks
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: make test
+      - name: Check the committed EPUB and its lookup candidates
+        run: |
+          (cd release && sha256sum svensk-ordbok.epub | cmp - SHA256SUMS)
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from benchmarks.benchmark import read_epub
+
+          cases = json.loads(Path("data/linguistic/context-cases.json").read_text(encoding="utf-8"))
+          _, report = read_epub(Path("release/svensk-ordbok.epub"), cases)
+          missing = [case["sentence"] for case in report["context"]["cases"] if not case["expected_candidate"]]
+          if not cases or missing:
+              raise SystemExit(f"Missing lookup cases or expected headword/POS: {missing}")
+          PY

@@ -630,6 +630,128 @@ class TransformTests(unittest.TestCase):
         self.assertIn("Det som är allra viktigast.", rendered)
         self.assertIn("Sömn är a och o.", rendered)
 
+    def test_omission_report_includes_all_skips_and_checks_only_emitted_lookup_keys(self):
+        lemmas = [
+            ET.fromstring(
+                f'<lemma-entry source-kind="lexin" legacy-hash="source-{number}">'
+                f"<form>{form}</form><lexeme /></lemma-entry>"
+            )
+            for number, form in enumerate(("", "koppar", "CAFÉ", "socker &amp; salt", "saknas"))
+        ]
+        lemmas.extend([
+            ET.fromstring(
+                '<lemma-entry source-kind="lexin"><form>kopp</form><pos>subst.</pos>'
+                '<inflection>koppen koppar</inflection><lookup>socker &amp; salt</lookup></lemma-entry>'
+            ),
+            ET.fromstring(
+                '<lemma-entry source-kind="lexin"><form>cafe\u0301</form><pos>subst.</pos></lemma-entry>'
+            ),
+        ])
+        before = [ET.tostring(lemma) for lemma in lemmas]
+        with tempfile.TemporaryDirectory(dir=".") as tmp:
+            directory = Path(tmp)
+            baseline = transform.render_dictionary_files(lemmas, directory / "baseline", max_bytes=1200)
+            report_path = directory / "reports" / "omissions.json"
+            paths = transform.render_dictionary_files(
+                iter(lemmas), directory / "reported", max_bytes=1200, omission_report=report_path,
+            )
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual([path.name for path in paths], [path.name for path in baseline])
+            self.assertEqual([path.read_bytes() for path in paths], [path.read_bytes() for path in baseline])
+            self.assertEqual(
+                (directory / "reported" / "dictionary.css").read_bytes(),
+                (directory / "baseline" / "dictionary.css").read_bytes(),
+            )
+            for name, rendered_paths in (("baseline", baseline), ("reported", paths)):
+                output = directory / name
+                (output / "copyright.html").write_text("<html />", encoding="utf-8")
+                opf = output / "svsv.opf"
+                with opf.open("w", encoding="utf-8") as stream:
+                    transform.render_opf(rendered_paths, stream)
+                transform.write_epub(rendered_paths, opf, output / "svsv.epub")
+            self.assertEqual(
+                (directory / "baseline" / "svsv.epub").read_bytes(),
+                (directory / "reported" / "svsv.epub").read_bytes(),
+            )
+
+        self.assertEqual([ET.tostring(lemma) for lemma in lemmas], before)
+        self.assertEqual((report["inventory_entries"], report["rendered_entries"], report["omitted_entries"]),
+                         (7, 2, 5))
+        self.assertEqual((report["indexed_omissions"], report["unindexed_omissions"]), (3, 2))
+        rows = {row["headword"]: row for row in report["omissions"]}
+        for spelling in ("koppar", "CAFÉ", "socker & salt"):
+            self.assertTrue(rows[spelling]["indexed"])
+            self.assertEqual(rows[spelling]["alias"]["status"], "already-indexed")
+        for spelling in ("", "saknas"):
+            self.assertFalse(rows[spelling]["indexed"])
+            self.assertEqual(rows[spelling]["alias"]["status"], "unresolved")
+        self.assertEqual(rows[""]["reason"], "missing-form")
+        self.assertEqual(rows["saknas"]["reason"], "no-visible-content")
+        self.assertEqual(rows["koppar"]["source_hash"], "source-1")
+        self.assertEqual(rows["koppar"]["source_kind"], "lexin")
+
+    def test_cached_spelling_suggestions_are_report_only_and_serviett_stays_unresolved(self):
+        source = Path(__file__).resolve().parents[1] / "data" / "sources" / "swe_eng.xml"
+        if not source.is_file():
+            self.skipTest("authoritative Lexin English cache is unavailable")
+        lemmas = [
+            ET.fromstring(f'<lemma-entry source-kind="lexin"><form>{spelling}</form><lexeme /></lemma-entry>')
+            for spelling in ("all round", "maskara", "serviett")
+        ]
+        lemmas.extend(
+            ET.fromstring(f'<lemma-entry source-kind="lexin"><form>{spelling}</form><pos>{pos}</pos></lemma-entry>')
+            for spelling, pos in (("allround", "adj."), ("mascara", "subst."), ("servett", "subst."))
+        )
+        with tempfile.TemporaryDirectory(dir=".") as tmp:
+            directory = Path(tmp)
+            report_path = directory / "omissions.json"
+            paths = transform.render_dictionary_files(
+                lemmas, directory, omission_report=report_path, alias_source=source,
+            )
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            rendered = "".join(path.read_text(encoding="utf-8") for path in paths)
+        rows = {row["headword"]: row for row in report["omissions"]}
+        self.assertFalse(report["aliases_applied"])
+        self.assertEqual(report["unindexed_omissions"], 3)
+        for spelling, target, word_id in (("all round", "allround", "234"), ("maskara", "mascara", "9730")):
+            alias = rows[spelling]["alias"]
+            self.assertEqual((alias["status"], alias["target"], alias["target_indexed"]),
+                             ("verified", target, True))
+            self.assertTrue(any(item["word_id"] == word_id and item["value"] == spelling
+                                and item["field"] == "BaseLang/Alternate" for item in alias["evidence"]))
+            self.assertNotIn(f'value="{spelling}"', rendered)
+        self.assertEqual(rows["serviett"]["alias"]["status"], "unresolved")
+        self.assertNotIn("target", rows["serviett"]["alias"])
+        self.assertNotIn('value="serviett"', rendered)
+
+    def test_omission_report_does_not_guess_from_references_or_ambiguous_alternatives(self):
+        lemma = ET.fromstring('<lemma-entry source-kind="lexin"><form>variant</form></lemma-entry>')
+        with tempfile.TemporaryDirectory(dir=".") as tmp:
+            directory = Path(tmp)
+            source = directory / "english.xml"
+            report_path = directory / "omissions.json"
+            cases = (
+                None,
+                '<Word ID="1" Value="variant"><BaseLang><Reference TYPE="see" VALUE="target" />'
+                '</BaseLang></Word>',
+                '<Word ID="2" Value="target"><BaseLang><Alternate>variant</Alternate></BaseLang></Word>'
+                '<Word ID="3" Value="other"><BaseLang><Alternate>variant</Alternate></BaseLang></Word>',
+            )
+            for contents in cases:
+                with self.subTest(contents=contents):
+                    if contents is not None:
+                        source.write_text(f"<Dictionary>{contents}</Dictionary>", encoding="utf-8")
+                    transform.render_dictionary_files(
+                        [lemma], directory, omission_report=report_path, alias_source=source,
+                    )
+                    report = json.loads(report_path.read_text(encoding="utf-8"))
+                    self.assertEqual(report["omissions"][0]["alias"]["status"], "unresolved")
+                    self.assertNotIn("target", report["omissions"][0]["alias"])
+            transform.render_dictionary_files([], directory, omission_report=report_path, alias_source=source)
+            report = json.loads(report_path.read_text(encoding="utf-8"))
+            self.assertEqual(report["omissions"], [])
+            self.assertEqual(report["omitted_entries"], 0)
+
     def test_render_learner_sense_orders_nuance_fields(self):
         sense = ET.fromstring(
             '<sense id="lexin-1" kind="enrichment">'

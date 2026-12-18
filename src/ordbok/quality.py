@@ -101,12 +101,22 @@ def select_batch(rows: list[dict[str, Any]], limit: int | None, seed: int = REVI
         raise ContractError("limit must not be negative")
     return _stratified(rows, len(rows) if limit is None else limit, seed, editorial=False)
 
+def _pinned_legacy_overlay(path: Path) -> bool:
+    # The original pilot input and saved pre-review base predate per-sense IDs.
+    manifest = json.loads(Path("data/overlays/approved-sha256.json").read_text(encoding="utf-8"))
+    return manifest.get("schema_version") == 1 and digest_bytes(path.read_bytes()) in (
+        manifest["overlays"]["enrichment-overlay.xml"], manifest["legacy_base_sha256"])
+
+
 def _approved_senses(catalog: list[dict[str, Any]], overlay_path: Path) -> dict[str, tuple[ET.Element, ET.Element]]:
     root = ET.parse(overlay_path).getroot()
     if root.tag != "enrichment-overlay" or root.get("schema-version") != "2":
         raise ContractError("unsupported enrichment overlay")
     requests = {(row["entry"]["source_hash"], row["entry"]["source_kind"], row["sense_id"]): row for row in catalog}
+    if len(requests) != len(catalog):
+        raise ContractError("duplicate catalog sense identity")
     approved = {}
+    legacy = None
     for entry in root.findall("entry"):
         for sense in entry.findall("sense"):
             if sense.get("kind") != "enrichment":
@@ -115,10 +125,18 @@ def _approved_senses(catalog: list[dict[str, Any]], overlay_path: Path) -> dict[
             if row is None:
                 continue
             request_id = row["request_id"]
-            if sense.get("sense-key", row.get("sense_key")) != row.get("sense_key"):
-                continue
-            if sense.get("request-id", request_id) != request_id:
-                continue
+            if "sense-key" not in sense.attrib and "request-id" not in sense.attrib:
+                if legacy is None:
+                    legacy = _pinned_legacy_overlay(overlay_path)
+                if legacy:
+                    sense.set("sense-key", row["sense_key"])
+                    sense.set("request-id", request_id)
+            if (not row.get("sense_key") or not request_id
+                    or sense.get("sense-key") != row["sense_key"]
+                    or sense.get("request-id") != request_id
+                    or not re.fullmatch(r"[0-9a-f]{64}", sense.get("approval-ref", ""))
+                    or entry.get("headword") != row["entry"]["headword"]):
+                raise ContractError(f"missing or invalid approval identity: {request_id}")
             if request_id in approved:
                 raise ContractError(f"duplicate approved sense: {request_id}")
             approved[request_id] = (entry, sense)

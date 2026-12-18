@@ -19,7 +19,7 @@ from ordbok.contracts import (
     _source_examples, _is_ranking, validate_content,
 )
 from ordbok.requests import (
-    emit_requests, import_generation, emit_validation, ENTRY_LEVEL_ORDER, prune_rejected,
+    emit_requests, import_generation, emit_validation, ENTRY_LEVEL_ORDER, prune_rejected, verify_run_cache,
 )
 from ordbok.overlay import _insert_entry_level, _run_metadata_attributes, build_overlay
 from ordbok.quality import (
@@ -43,6 +43,11 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     review = sub.add_parser("prepare-editorial-review"); review.add_argument("--catalog", type=Path, required=True); review.add_argument("--overlay", type=Path, required=True); review.add_argument("--output", type=Path, default=Path("build/editorial-review.jsonl")); review.add_argument("--sample-size", type=int, default=200)
     review.add_argument("--seed", type=int, default=REVIEW_SEED)
     prune = sub.add_parser("prune-rejected"); prune.add_argument("--gaps", type=Path, required=True); prune.add_argument("--errors", type=Path, action="append", default=[]); prune.add_argument("--prune", type=Path, action="append", default=[]); prune.add_argument("--generation-response", type=Path, action="append", default=[]); prune.add_argument("--validation-response", type=Path, action="append", default=[])
+    prune.add_argument("--generation-run", required=True); prune.add_argument("--validation-run", required=True)
+    cache = sub.add_parser("verify-run-cache")
+    cache.add_argument("--generation-run", required=True); cache.add_argument("--validation-run", required=True)
+    cache.add_argument("--generation-response", type=Path, action="append", default=[])
+    cache.add_argument("--validation-response", type=Path, action="append", default=[])
     status = sub.add_parser("status"); status.add_argument("--catalog", type=Path, default=Path("build/catalog.jsonl")); status.add_argument("--requests", type=Path); status.add_argument("--responses", type=Path); status.add_argument("--candidates", type=Path); status.add_argument("--val-requests", type=Path); status.add_argument("--val-responses", type=Path); status.add_argument("--overlay", type=Path, default=Path("data/overlays/enrichment-overlay.xml")); status.add_argument("--gaps", type=Path, default=Path("build/gaps.jsonl"))
     return parser.parse_args(argv)
 
@@ -58,8 +63,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"warning: {rejected_count} generation responses failed contracts and remain eligible for retry", file=sys.stderr)
     elif args.command == "emit-validation": emit_validation(args.candidates, args.output, args.generation_run, args.validation_run)
     elif args.command == "build-overlay": build_overlay(args.candidates, args.validations, args.output, args.generation_run, args.validation_run, args.gap_report, args.catalog, args.generation_metadata, args.validation_metadata)
+    elif args.command == "verify-run-cache":
+        verify_run_cache(args.generation_response, args.validation_response, args.generation_run, args.validation_run)
     elif args.command == "prune-rejected":
-        pruned = prune_rejected(args.gaps, args.errors, args.prune, args.generation_response, args.validation_response)
+        pruned = prune_rejected(args.gaps, args.errors, args.prune, args.generation_response, args.validation_response,
+                                generation_run=args.generation_run, validation_run=args.validation_run)
         print(f"pruned {pruned} stale responses; rerun the batch to regenerate them")
     elif args.command == "status":
         print(report_status(args.catalog, args.requests, args.responses, args.candidates, args.val_requests, args.val_responses, args.overlay, args.gaps))

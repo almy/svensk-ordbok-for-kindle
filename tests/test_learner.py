@@ -278,6 +278,73 @@ class ProviderTests(unittest.TestCase):
 
 
 class LearnerTests(unittest.TestCase):
+    def test_pilot_recognizes_only_pinned_legacy_approvals(self):
+        with tempfile.TemporaryDirectory() as directory:
+            overlay = Path(directory) / "original.xml"
+            overlay.write_text(
+                '<enrichment-overlay schema-version="2"><entry headword="hand" source-kind="lexin" '
+                f'source-hash="h"><sense id="lexin-1" kind="enrichment" approval-ref="{"a" * 64}"/>'
+                '</entry></enrichment-overlay>', encoding="utf-8")
+            row = {"request_id": "r", "sense_key": "s", "sense_id": "lexin-1", "depth": "full",
+                   "lexical_evidence": {"definition": "En kroppsdel."},
+                   "entry": {"headword": "hand", "source_hash": "h", "source_kind": "lexin",
+                             "part_of_speech": "subst."}}
+            manifest = {"schema_version": 1, "legacy_base_sha256": "b" * 64, "overlays": {
+                "enrichment-overlay.xml": enrichment.digest_bytes(overlay.read_bytes())}}
+            with patch("ordbok.quality.json.loads", return_value=manifest):
+                self.assertEqual(pilot.select([row], overlay, 1), [])
+                overlay.write_bytes(overlay.read_bytes() + b"\n")
+                with self.assertRaises(enrichment.ContractError):
+                    pilot.select([row], overlay, 1)
+
+    def test_quality_requires_explicit_sense_identities_and_approved_content_hash(self):
+        with tempfile.TemporaryDirectory(dir=".") as directory:
+            root = Path(directory)
+            row = {"request_id": "r", "sense_key": "s", "sense_id": "lexin-1",
+                   "entry": {"headword": "hand", "source_hash": "h", "source_kind": "lexin"}}
+            catalog = root / "catalog-v4.jsonl"
+            enrichment.write_jsonl(catalog, [row])
+            original = root / "original.xml"
+            original.write_text('<enrichment-overlay schema-version="2"><metadata/></enrichment-overlay>', encoding="utf-8")
+            learner.merge(root, original, None)
+            baseline = (root / "active-overlay.xml").read_bytes()
+            overlay = ET.Element("enrichment-overlay", {"schema-version": "2"})
+            ET.SubElement(overlay, "metadata", {"approved-count": "1",
+                          "catalog-sha256": enrichment.digest_bytes(catalog.read_bytes()),
+                          "base-sha256": enrichment.digest_bytes(baseline)})
+            entry = ET.SubElement(overlay, "entry", {"headword": "hand", "source-kind": "lexin", "source-hash": "h"})
+            identity = {"id": "lexin-1", "kind": "enrichment", "request-id": "r",
+                        "sense-key": "s", "approval-ref": "a" * 64}
+            sense = ET.SubElement(entry, "sense", identity)
+            ET.SubElement(sense, "expanded-definition").text = "En kroppsdel."
+            ET.SubElement(sense, "example").text = "Min hand är varm."
+            quality = root / "quality.xml"
+            for field in ("request-id", "sense-key", "approval-ref"):
+                for value in (None, "", "wrong"):
+                    with self.subTest(field=field, value=value):
+                        sense.attrib.clear()
+                        sense.attrib.update(identity)
+                        if value is None:
+                            del sense.attrib[field]
+                        else:
+                            sense.set(field, value)
+                        ET.ElementTree(overlay).write(quality, encoding="utf-8")
+                        with self.assertRaises(enrichment.ContractError):
+                            enrichment._approved_senses([row], quality)
+            sense.attrib.clear()
+            sense.attrib.update(identity)
+            ET.ElementTree(overlay).write(quality, encoding="utf-8")
+            manifest = root / "approved.json"
+            manifest.write_text(json.dumps({"schema_version": 1, "overlays": {
+                quality.name: enrichment.digest_bytes(quality.read_bytes())}}), encoding="utf-8")
+            learner.merge(root, original, None, quality, quality_manifest=manifest)
+            approved = (root / "active-overlay.xml").read_bytes()
+            sense.find("example").text = "Unapproved changed content."
+            ET.ElementTree(overlay).write(quality, encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "SHA256"):
+                learner.merge(root, original, None, quality, quality_manifest=manifest)
+            self.assertEqual((root / "active-overlay.xml").read_bytes(), approved)
+
     def test_only_repairs_can_offer_unlisted_nuance_for_independent_review(self):
         row = {"request_version": enrichment.REQUEST_VERSION, "depth": "full",
                "entry": {"headword": "fattar", "part_of_speech": "verb", "source_kind": "lexin"},

@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "legacy_base_sha256": "8f742bbf4f74382e5941907c6d8f4fbb7115ca7884a1e05133fc667fd0b1d7f6",
+  "overlays": {
+    "enrichment-overlay.xml": "cc32478eb18bac2c4be74f82ceaa08c1105bfc7a4c626812b38b65f6fec31a8b",
+    "pilot-approved.xml": "6c08fc81278823fd15b65e294456b87cdf2542f90bb353b5fb4bc0922397d122",
+    "quality-overlay.xml": "16e709ae1ed822abef545a42ebe6f6c2bc67acf2190a307b648015b4f6ddec41"
+  }
+}

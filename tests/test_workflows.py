@@ -184,6 +184,56 @@ class WorkflowTests(unittest.TestCase):
         for command in ("ordbok.codex_batch", "ordbok.pilot", "ordbok.linguistic", "claude -p", "copilot -p", "codex exec"):
             self.assertNotIn(command, output)
 
+    def test_make_isolates_experimental_outputs_but_preserves_paid_caches(self):
+        output = subprocess.run(
+            ["make", "--no-print-directory", "-n", "enrich", "retry-gaps", "MAKE=echo",
+             "-o", "build/catalog-v4.jsonl", "-o", "build/inventory.xml"],
+            text=True, capture_output=True, check=True).stdout
+        run = "build/runs/lexin-generation-claude-v5/lexin-validation-claude-v5"
+        self.assertIn(f"--gap-report {run}/gaps.jsonl", output)
+        self.assertIn(f"--output {run}/candidates.jsonl", output)
+        self.assertIn(f"BUILD_DIR={run}/edition DIST_DIR={run}/dist", output)
+        self.assertIn(f"DELTA={run}/approved.xml QUALITY=", output)
+        self.assertIn("--output build/lexin-generation-claude-v5-responses.jsonl", output)
+        self.assertIn("--output build/lexin-validation-claude-v5-responses.jsonl", output)
+        self.assertLess(output.index("verify-run-cache"), output.index("ordbok.codex_batch"))
+        self.assertNotIn("build/gaps-v4.jsonl", output)
+
+    def test_make_requires_both_default_overlays_and_allows_explicit_opt_out(self):
+        makefile = Path("Makefile").resolve()
+        with tempfile.TemporaryDirectory(dir=".") as directory:
+            root = Path(directory)
+            overlays = root / "data/overlays"
+            overlays.mkdir(parents=True)
+            (overlays / "enrichment-overlay.xml").touch()
+            command = ["make", "--no-print-directory", "-n", "-f", str(makefile),
+                       "build/active-overlay.xml", "-o", "build/catalog-v4.jsonl"]
+            missing_pilot = subprocess.run(command, cwd=root, text=True, capture_output=True)
+            self.assertNotEqual(missing_pilot.returncode, 0)
+            self.assertIn("pilot-approved.xml", missing_pilot.stderr)
+            (overlays / "pilot-approved.xml").touch()
+            missing_quality = subprocess.run(command, cwd=root, text=True, capture_output=True)
+            self.assertNotEqual(missing_quality.returncode, 0)
+            self.assertIn("quality-overlay.xml", missing_quality.stderr)
+            development = subprocess.run([*command, "DELTA=", "QUALITY="], cwd=root,
+                                         text=True, capture_output=True, check=True)
+            self.assertNotIn("--delta", development.stdout)
+            self.assertNotIn("--quality", development.stdout)
+
+    def test_cache_preflight_reuses_verified_legacy_paths_without_changing_bytes(self):
+        with tempfile.TemporaryDirectory(dir=".") as directory:
+            root = Path(directory)
+            generation, validation = root / "g-responses.jsonl", root / "v-responses.jsonl"
+            enrichment.write_jsonl(generation, [{"request_id": "r", "run_id": "g"}])
+            enrichment.write_jsonl(validation, [{"request_id": "r", "generation_run_id": "g", "validation_run_id": "v"}])
+            before = generation.read_bytes(), validation.read_bytes()
+            enrichment.verify_run_cache([generation], [validation], "g", "v")
+            with self.assertRaisesRegex(enrichment.ContractError, "Never delete paid caches"):
+                enrichment.verify_run_cache([generation], [validation], "another-generation", "v")
+            with self.assertRaises(enrichment.ContractError):
+                enrichment.verify_run_cache([generation], [validation], "g", "another-validation")
+            self.assertEqual((generation.read_bytes(), validation.read_bytes()), before)
+
     def test_pilot_resumes_without_resending_saved_rows(self):
         rows = [{"request_id": name} for name in ("a", "b", "c")]
         with tempfile.TemporaryDirectory(dir=".") as directory:
