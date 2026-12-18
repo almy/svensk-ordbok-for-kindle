@@ -1,0 +1,2445 @@
+{
+  "by_phrase": {
+    "akta sig": {
+      "adjacent": 0,
+      "annotated": 12,
+      "articles": 12
+    },
+    "andas in": {
+      "adjacent": 0,
+      "annotated": 40,
+      "articles": 40
+    },
+    "andas ut": {
+      "adjacent": 0,
+      "annotated": 33,
+      "articles": 33
+    },
+    "anpassa sig": {
+      "adjacent": 0,
+      "annotated": 9,
+      "articles": 9
+    },
+    "anstränga sig": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "använda sig": {
+      "adjacent": 10,
+      "annotated": 0,
+      "articles": 10
+    },
+    "arbeta in": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "be om lov": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "behärska sig": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "besluta sig": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "beställa tid": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "bestämma sig": {
+      "adjacent": 0,
+      "annotated": 442,
+      "articles": 442
+    },
+    "betala av": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "binda sig": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "bjuda in": {
+      "adjacent": 0,
+      "annotated": 84,
+      "articles": 84
+    },
+    "bjuda upp": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "blanda ihop": {
+      "adjacent": 0,
+      "annotated": 20,
+      "articles": 20
+    },
+    "blanda sig i": {
+      "adjacent": 11,
+      "annotated": 0,
+      "articles": 11
+    },
+    "bli av": {
+      "adjacent": 0,
+      "annotated": 88,
+      "articles": 88
+    },
+    "bli av med": {
+      "adjacent": 0,
+      "annotated": 201,
+      "articles": 201
+    },
+    "bli till": {
+      "adjacent": 0,
+      "annotated": 19,
+      "articles": 19
+    },
+    "bli över": {
+      "adjacent": 0,
+      "annotated": 14,
+      "articles": 14
+    },
+    "blossa upp": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "blåsa av": {
+      "adjacent": 0,
+      "annotated": 11,
+      "articles": 11
+    },
+    "bocka av": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "boka av": {
+      "adjacent": 3,
+      "annotated": 0,
+      "articles": 3
+    },
+    "boka in": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "boka om": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "bryta ihop": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "bryta ned": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "bryta ner": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "bryta upp": {
+      "adjacent": 0,
+      "annotated": 7,
+      "articles": 7
+    },
+    "bryta ut": {
+      "adjacent": 0,
+      "annotated": 13,
+      "articles": 13
+    },
+    "bränna sig": {
+      "adjacent": 18,
+      "annotated": 0,
+      "articles": 18
+    },
+    "buga sig": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "bygga ut": {
+      "adjacent": 0,
+      "annotated": 20,
+      "articles": 20
+    },
+    "byta ut": {
+      "adjacent": 0,
+      "annotated": 109,
+      "articles": 109
+    },
+    "bära sig": {
+      "adjacent": 0,
+      "annotated": 14,
+      "articles": 14
+    },
+    "böja sig": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "börja om på nytt": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "checka in": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "dela in": {
+      "adjacent": 5,
+      "annotated": 0,
+      "articles": 5
+    },
+    "dela sig": {
+      "adjacent": 0,
+      "annotated": 14,
+      "articles": 14
+    },
+    "dela upp": {
+      "adjacent": 0,
+      "annotated": 63,
+      "articles": 63
+    },
+    "dela ut": {
+      "adjacent": 0,
+      "annotated": 579,
+      "articles": 579
+    },
+    "dra av": {
+      "adjacent": 0,
+      "annotated": 4,
+      "articles": 4
+    },
+    "dra ifrån": {
+      "adjacent": 0,
+      "annotated": 19,
+      "articles": 19
+    },
+    "dra igång": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "dra in": {
+      "adjacent": 0,
+      "annotated": 138,
+      "articles": 138
+    },
+    "dra lott om": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "dra med": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "dra sig": {
+      "adjacent": 3,
+      "annotated": 2,
+      "articles": 5
+    },
+    "dra sig undan": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "dra till": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "dra upp": {
+      "adjacent": 0,
+      "annotated": 17,
+      "articles": 17
+    },
+    "dra ut": {
+      "adjacent": 0,
+      "annotated": 18,
+      "articles": 18
+    },
+    "dricka upp": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "driva igenom": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "droppa in": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "dyka upp": {
+      "adjacent": 0,
+      "annotated": 47,
+      "articles": 47
+    },
+    "dö ut": {
+      "adjacent": 0,
+      "annotated": 10,
+      "articles": 10
+    },
+    "elda upp": {
+      "adjacent": 0,
+      "annotated": 35,
+      "articles": 35
+    },
+    "erbjuda sig": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "falla ut": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "falla överbord": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "finna sig": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "finna sig i": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "flamma upp": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "flytta sig": {
+      "adjacent": 0,
+      "annotated": 25,
+      "articles": 25
+    },
+    "fråga efter": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "fråga sig": {
+      "adjacent": 0,
+      "annotated": 22,
+      "articles": 22
+    },
+    "fråga ut": {
+      "adjacent": 0,
+      "annotated": 8,
+      "articles": 8
+    },
+    "fylla i": {
+      "adjacent": 1,
+      "annotated": 1,
+      "articles": 2
+    },
+    "fylla år": {
+      "adjacent": 0,
+      "annotated": 281,
+      "articles": 281
+    },
+    "fälla ihop": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "fälla upp": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "fälla ut": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "få för sig": {
+      "adjacent": 0,
+      "annotated": 7,
+      "articles": 7
+    },
+    "få lov att": {
+      "adjacent": 0,
+      "annotated": 38,
+      "articles": 38
+    },
+    "få reda på": {
+      "adjacent": 0,
+      "annotated": 137,
+      "articles": 137
+    },
+    "få sparken": {
+      "adjacent": 0,
+      "annotated": 66,
+      "articles": 66
+    },
+    "få syn på": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "få tag i": {
+      "adjacent": 0,
+      "annotated": 52,
+      "articles": 52
+    },
+    "få tag på": {
+      "adjacent": 0,
+      "annotated": 218,
+      "articles": 218
+    },
+    "få tillfälle att": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "få ut": {
+      "adjacent": 32,
+      "annotated": 0,
+      "articles": 32
+    },
+    "fånga upp": {
+      "adjacent": 11,
+      "annotated": 0,
+      "articles": 11
+    },
+    "föda upp": {
+      "adjacent": 0,
+      "annotated": 26,
+      "articles": 26
+    },
+    "följa med": {
+      "adjacent": 78,
+      "annotated": 0,
+      "articles": 78
+    },
+    "föra fram": {
+      "adjacent": 0,
+      "annotated": 4,
+      "articles": 4
+    },
+    "förbereda sig": {
+      "adjacent": 40,
+      "annotated": 0,
+      "articles": 40
+    },
+    "förklara sig": {
+      "adjacent": 4,
+      "annotated": 0,
+      "articles": 4
+    },
+    "ge efter": {
+      "adjacent": 0,
+      "annotated": 4,
+      "articles": 4
+    },
+    "ge igen": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "ge sig": {
+      "adjacent": 0,
+      "annotated": 128,
+      "articles": 128
+    },
+    "ge sig på": {
+      "adjacent": 0,
+      "annotated": 7,
+      "articles": 7
+    },
+    "ge till": {
+      "adjacent": 7,
+      "annotated": 0,
+      "articles": 7
+    },
+    "ge upp": {
+      "adjacent": 0,
+      "annotated": 266,
+      "articles": 266
+    },
+    "ge ut": {
+      "adjacent": 0,
+      "annotated": 37,
+      "articles": 37
+    },
+    "ge vika": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "glädja sig": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "gå bort": {
+      "adjacent": 0,
+      "annotated": 4,
+      "articles": 4
+    },
+    "gå fram": {
+      "adjacent": 23,
+      "annotated": 0,
+      "articles": 23
+    },
+    "gå för sig": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "gå hem": {
+      "adjacent": 0,
+      "annotated": 64,
+      "articles": 64
+    },
+    "gå i arv": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "gå i kras": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "gå i pension": {
+      "adjacent": 0,
+      "annotated": 55,
+      "articles": 55
+    },
+    "gå igen": {
+      "adjacent": 0,
+      "annotated": 4,
+      "articles": 4
+    },
+    "gå igenom": {
+      "adjacent": 0,
+      "annotated": 19,
+      "articles": 19
+    },
+    "gå ihop": {
+      "adjacent": 0,
+      "annotated": 27,
+      "articles": 27
+    },
+    "gå in för": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "gå med på": {
+      "adjacent": 0,
+      "annotated": 356,
+      "articles": 356
+    },
+    "gå ned": {
+      "adjacent": 0,
+      "annotated": 16,
+      "articles": 16
+    },
+    "gå ner": {
+      "adjacent": 0,
+      "annotated": 40,
+      "articles": 40
+    },
+    "gå på": {
+      "adjacent": 13,
+      "annotated": 8,
+      "articles": 21
+    },
+    "gå på gatan": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "gå samman": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "gå till": {
+      "adjacent": 23,
+      "annotated": 353,
+      "articles": 376
+    },
+    "gå till fots": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "gå under": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "gå upp": {
+      "adjacent": 0,
+      "annotated": 69,
+      "articles": 69
+    },
+    "gå ut": {
+      "adjacent": 0,
+      "annotated": 506,
+      "articles": 506
+    },
+    "gå ut över": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "gå vidare": {
+      "adjacent": 0,
+      "annotated": 290,
+      "articles": 290
+    },
+    "gå åt": {
+      "adjacent": 0,
+      "annotated": 10,
+      "articles": 10
+    },
+    "gå åt skogen": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "gå över": {
+      "adjacent": 0,
+      "annotated": 41,
+      "articles": 41
+    },
+    "göra av": {
+      "adjacent": 0,
+      "annotated": 19,
+      "articles": 19
+    },
+    "göra karriär": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "göra om": {
+      "adjacent": 0,
+      "annotated": 195,
+      "articles": 195
+    },
+    "göra sig": {
+      "adjacent": 0,
+      "annotated": 215,
+      "articles": 215
+    },
+    "göra sin röst hörd": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "göra susen": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "göra upp": {
+      "adjacent": 0,
+      "annotated": 18,
+      "articles": 18
+    },
+    "ha att göra med": {
+      "adjacent": 0,
+      "annotated": 66,
+      "articles": 66
+    },
+    "ha dåligt samvete": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "ha för sig": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "ha på känn": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "ha råd": {
+      "adjacent": 0,
+      "annotated": 328,
+      "articles": 328
+    },
+    "ha sällskap med": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "ha öppet hus": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "halka efter": {
+      "adjacent": 6,
+      "annotated": 0,
+      "articles": 6
+    },
+    "hetsa upp": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "hinna ifatt": {
+      "adjacent": 7,
+      "annotated": 0,
+      "articles": 7
+    },
+    "hinna med": {
+      "adjacent": 0,
+      "annotated": 26,
+      "articles": 26
+    },
+    "hinna upp": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "hitta på": {
+      "adjacent": 1,
+      "annotated": 10,
+      "articles": 11
+    },
+    "hjälpa till": {
+      "adjacent": 2,
+      "annotated": 810,
+      "articles": 812
+    },
+    "hjälpa upp": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "hoppa av": {
+      "adjacent": 0,
+      "annotated": 54,
+      "articles": 54
+    },
+    "hoppa in": {
+      "adjacent": 0,
+      "annotated": 35,
+      "articles": 35
+    },
+    "hoppa över": {
+      "adjacent": 0,
+      "annotated": 17,
+      "articles": 17
+    },
+    "hyra i andra hand": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "hyra ut": {
+      "adjacent": 0,
+      "annotated": 67,
+      "articles": 67
+    },
+    "hälsa på": {
+      "adjacent": 0,
+      "annotated": 10,
+      "articles": 10
+    },
+    "hämta in": {
+      "adjacent": 0,
+      "annotated": 4,
+      "articles": 4
+    },
+    "hänga ihop": {
+      "adjacent": 0,
+      "annotated": 41,
+      "articles": 41
+    },
+    "hänga med": {
+      "adjacent": 0,
+      "annotated": 81,
+      "articles": 81
+    },
+    "hänga på": {
+      "adjacent": 0,
+      "annotated": 5,
+      "articles": 5
+    },
+    "hålla andan": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "hålla hus": {
+      "adjacent": 0,
+      "annotated": 8,
+      "articles": 8
+    },
+    "hålla i gång": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "hålla igen": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "hålla igång": {
+      "adjacent": 0,
+      "annotated": 6,
+      "articles": 6
+    },
+    "hålla ihop": {
+      "adjacent": 0,
+      "annotated": 35,
+      "articles": 35
+    },
+    "hålla med": {
+      "adjacent": 0,
+      "annotated": 360,
+      "articles": 360
+    },
+    "hålla på": {
+      "adjacent": 1,
+      "annotated": 961,
+      "articles": 962
+    },
+    "hålla sig": {
+      "adjacent": 0,
+      "annotated": 105,
+      "articles": 105
+    },
+    "hålla till": {
+      "adjacent": 0,
+      "annotated": 22,
+      "articles": 22
+    },
+    "hålla tummarna": {
+      "adjacent": 0,
+      "annotated": 5,
+      "articles": 5
+    },
+    "hålla ut": {
+      "adjacent": 0,
+      "annotated": 7,
+      "articles": 7
+    },
+    "höja sig": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "höra av": {
+      "adjacent": 6,
+      "annotated": 0,
+      "articles": 6
+    },
+    "höra av sig": {
+      "adjacent": 0,
+      "annotated": 53,
+      "articles": 53
+    },
+    "höra hemma": {
+      "adjacent": 0,
+      "annotated": 14,
+      "articles": 14
+    },
+    "intressera sig": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "jobba över": {
+      "adjacent": 7,
+      "annotated": 0,
+      "articles": 7
+    },
+    "kalla in": {
+      "adjacent": 12,
+      "annotated": 0,
+      "articles": 12
+    },
+    "kasta sig": {
+      "adjacent": 0,
+      "annotated": 18,
+      "articles": 18
+    },
+    "kavla upp ärmarna": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "kippa efter andan": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "kissa på sig": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "klara av": {
+      "adjacent": 0,
+      "annotated": 182,
+      "articles": 182
+    },
+    "klara sig": {
+      "adjacent": 0,
+      "annotated": 572,
+      "articles": 572
+    },
+    "klara upp": {
+      "adjacent": 0,
+      "annotated": 18,
+      "articles": 18
+    },
+    "klippa sig": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "klippa till": {
+      "adjacent": 0,
+      "annotated": 4,
+      "articles": 4
+    },
+    "klä av": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "klä om": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "klä på": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "klä upp sig": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "klä ut": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "klämma sig": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "knacka på": {
+      "adjacent": 9,
+      "annotated": 0,
+      "articles": 9
+    },
+    "knyta sig": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "komma bort": {
+      "adjacent": 0,
+      "annotated": 19,
+      "articles": 19
+    },
+    "komma fram": {
+      "adjacent": 0,
+      "annotated": 523,
+      "articles": 523
+    },
+    "komma i god tid": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "komma ifrån": {
+      "adjacent": 0,
+      "annotated": 81,
+      "articles": 81
+    },
+    "komma ihåg": {
+      "adjacent": 0,
+      "annotated": 69,
+      "articles": 69
+    },
+    "komma in": {
+      "adjacent": 0,
+      "annotated": 587,
+      "articles": 587
+    },
+    "komma loss": {
+      "adjacent": 0,
+      "annotated": 12,
+      "articles": 12
+    },
+    "komma på": {
+      "adjacent": 10,
+      "annotated": 5,
+      "articles": 15
+    },
+    "komma till": {
+      "adjacent": 29,
+      "annotated": 53,
+      "articles": 82
+    },
+    "komma till världen": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "komma tillrätta": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "komma tillrätta med": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "komma undan": {
+      "adjacent": 0,
+      "annotated": 70,
+      "articles": 70
+    },
+    "komma upp": {
+      "adjacent": 0,
+      "annotated": 44,
+      "articles": 44
+    },
+    "komma ut": {
+      "adjacent": 0,
+      "annotated": 244,
+      "articles": 244
+    },
+    "komma åt": {
+      "adjacent": 0,
+      "annotated": 14,
+      "articles": 14
+    },
+    "komma över": {
+      "adjacent": 0,
+      "annotated": 10,
+      "articles": 10
+    },
+    "komma överens": {
+      "adjacent": 0,
+      "annotated": 980,
+      "articles": 980
+    },
+    "koncentrera sig": {
+      "adjacent": 0,
+      "annotated": 24,
+      "articles": 24
+    },
+    "koppla av": {
+      "adjacent": 0,
+      "annotated": 4,
+      "articles": 4
+    },
+    "koppla bort": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "koppla in": {
+      "adjacent": 5,
+      "annotated": 0,
+      "articles": 5
+    },
+    "krångla till": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "känna av": {
+      "adjacent": 0,
+      "annotated": 13,
+      "articles": 13
+    },
+    "känna efter": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "känna igen": {
+      "adjacent": 0,
+      "annotated": 84,
+      "articles": 84
+    },
+    "känna sig": {
+      "adjacent": 0,
+      "annotated": 715,
+      "articles": 715
+    },
+    "känna till": {
+      "adjacent": 1,
+      "annotated": 127,
+      "articles": 128
+    },
+    "köra bort": {
+      "adjacent": 0,
+      "annotated": 13,
+      "articles": 13
+    },
+    "köra med": {
+      "adjacent": 3,
+      "annotated": 0,
+      "articles": 3
+    },
+    "köra om": {
+      "adjacent": 0,
+      "annotated": 12,
+      "articles": 12
+    },
+    "köra upp": {
+      "adjacent": 0,
+      "annotated": 15,
+      "articles": 15
+    },
+    "köra ut": {
+      "adjacent": 0,
+      "annotated": 25,
+      "articles": 25
+    },
+    "köra över": {
+      "adjacent": 0,
+      "annotated": 20,
+      "articles": 20
+    },
+    "ladda hem": {
+      "adjacent": 32,
+      "annotated": 0,
+      "articles": 32
+    },
+    "ladda ner": {
+      "adjacent": 0,
+      "annotated": 97,
+      "articles": 97
+    },
+    "ladda upp": {
+      "adjacent": 0,
+      "annotated": 13,
+      "articles": 13
+    },
+    "lasta av": {
+      "adjacent": 0,
+      "annotated": 5,
+      "articles": 5
+    },
+    "leva om": {
+      "adjacent": 0,
+      "annotated": 13,
+      "articles": 13
+    },
+    "lida brist": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "ligga bakom": {
+      "adjacent": 3,
+      "annotated": 0,
+      "articles": 3
+    },
+    "ligga i": {
+      "adjacent": 6,
+      "annotated": 0,
+      "articles": 6
+    },
+    "ligga illa till": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "ligga till": {
+      "adjacent": 0,
+      "annotated": 14,
+      "articles": 14
+    },
+    "ligga under": {
+      "adjacent": 0,
+      "annotated": 16,
+      "articles": 16
+    },
+    "logga in": {
+      "adjacent": 0,
+      "annotated": 19,
+      "articles": 19
+    },
+    "lotta ut": {
+      "adjacent": 0,
+      "annotated": 4,
+      "articles": 4
+    },
+    "lugna sig": {
+      "adjacent": 0,
+      "annotated": 23,
+      "articles": 23
+    },
+    "lura i": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "lysa upp": {
+      "adjacent": 0,
+      "annotated": 17,
+      "articles": 17
+    },
+    "lägga av": {
+      "adjacent": 0,
+      "annotated": 13,
+      "articles": 13
+    },
+    "lägga fram": {
+      "adjacent": 0,
+      "annotated": 10,
+      "articles": 10
+    },
+    "lägga ihop": {
+      "adjacent": 0,
+      "annotated": 14,
+      "articles": 14
+    },
+    "lägga in": {
+      "adjacent": 0,
+      "annotated": 22,
+      "articles": 22
+    },
+    "lägga märke till": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "lägga ner": {
+      "adjacent": 0,
+      "annotated": 75,
+      "articles": 75
+    },
+    "lägga om": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "lägga på luren": {
+      "adjacent": 3,
+      "annotated": 1,
+      "articles": 4
+    },
+    "lägga sig": {
+      "adjacent": 0,
+      "annotated": 42,
+      "articles": 42
+    },
+    "lägga sig i": {
+      "adjacent": 0,
+      "annotated": 44,
+      "articles": 44
+    },
+    "lägga till": {
+      "adjacent": 1,
+      "annotated": 16,
+      "articles": 17
+    },
+    "lägga undan": {
+      "adjacent": 0,
+      "annotated": 7,
+      "articles": 7
+    },
+    "lägga ut": {
+      "adjacent": 0,
+      "annotated": 137,
+      "articles": 137
+    },
+    "lämna ut": {
+      "adjacent": 29,
+      "annotated": 0,
+      "articles": 29
+    },
+    "lämna över": {
+      "adjacent": 0,
+      "annotated": 44,
+      "articles": 44
+    },
+    "lära sig": {
+      "adjacent": 0,
+      "annotated": 642,
+      "articles": 642
+    },
+    "läsa in": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "läsa på": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "läsa upp": {
+      "adjacent": 0,
+      "annotated": 23,
+      "articles": 23
+    },
+    "låna ut": {
+      "adjacent": 0,
+      "annotated": 107,
+      "articles": 107
+    },
+    "låsa sig": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "låsa upp": {
+      "adjacent": 0,
+      "annotated": 9,
+      "articles": 9
+    },
+    "lösa upp": {
+      "adjacent": 0,
+      "annotated": 5,
+      "articles": 5
+    },
+    "missköta sig": {
+      "adjacent": 6,
+      "annotated": 0,
+      "articles": 6
+    },
+    "märka ut": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "mäta sig": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "ordna sig": {
+      "adjacent": 5,
+      "annotated": 0,
+      "articles": 5
+    },
+    "orka med": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "oroa sig": {
+      "adjacent": 0,
+      "annotated": 71,
+      "articles": 71
+    },
+    "packa upp": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "para sig": {
+      "adjacent": 0,
+      "annotated": 4,
+      "articles": 4
+    },
+    "passa på": {
+      "adjacent": 0,
+      "annotated": 51,
+      "articles": 51
+    },
+    "passa sig": {
+      "adjacent": 0,
+      "annotated": 18,
+      "articles": 18
+    },
+    "peka ut": {
+      "adjacent": 0,
+      "annotated": 23,
+      "articles": 23
+    },
+    "pusta ut": {
+      "adjacent": 0,
+      "annotated": 4,
+      "articles": 4
+    },
+    "ragga upp": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "rasa ihop": {
+      "adjacent": 0,
+      "annotated": 28,
+      "articles": 28
+    },
+    "rasa samman": {
+      "adjacent": 0,
+      "annotated": 7,
+      "articles": 7
+    },
+    "reda upp": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "reda ut": {
+      "adjacent": 0,
+      "annotated": 6,
+      "articles": 6
+    },
+    "repa sig": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "resa sig": {
+      "adjacent": 0,
+      "annotated": 13,
+      "articles": 13
+    },
+    "rikta sig": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "ringa på": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "roa sig": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "ropa upp": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "rusta upp": {
+      "adjacent": 0,
+      "annotated": 9,
+      "articles": 9
+    },
+    "rycka in": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "rycka till": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "rycka ut": {
+      "adjacent": 0,
+      "annotated": 13,
+      "articles": 13
+    },
+    "räcka till": {
+      "adjacent": 1,
+      "annotated": 48,
+      "articles": 49
+    },
+    "räkna in": {
+      "adjacent": 4,
+      "annotated": 0,
+      "articles": 4
+    },
+    "räkna upp": {
+      "adjacent": 0,
+      "annotated": 6,
+      "articles": 6
+    },
+    "räkna ut": {
+      "adjacent": 0,
+      "annotated": 121,
+      "articles": 121
+    },
+    "rätta sig efter": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "rätta till": {
+      "adjacent": 0,
+      "annotated": 9,
+      "articles": 9
+    },
+    "råka ut": {
+      "adjacent": 0,
+      "annotated": 155,
+      "articles": 155
+    },
+    "röra sig": {
+      "adjacent": 0,
+      "annotated": 179,
+      "articles": 179
+    },
+    "samla sig": {
+      "adjacent": 0,
+      "annotated": 6,
+      "articles": 6
+    },
+    "se fram": {
+      "adjacent": 0,
+      "annotated": 18,
+      "articles": 18
+    },
+    "se fram emot": {
+      "adjacent": 0,
+      "annotated": 43,
+      "articles": 43
+    },
+    "se ner": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "se om": {
+      "adjacent": 0,
+      "annotated": 200,
+      "articles": 200
+    },
+    "se sig": {
+      "adjacent": 5,
+      "annotated": 0,
+      "articles": 5
+    },
+    "se till": {
+      "adjacent": 1,
+      "annotated": 750,
+      "articles": 751
+    },
+    "se upp": {
+      "adjacent": 0,
+      "annotated": 17,
+      "articles": 17
+    },
+    "se ut": {
+      "adjacent": 0,
+      "annotated": 716,
+      "articles": 716
+    },
+    "sitta i": {
+      "adjacent": 25,
+      "annotated": 0,
+      "articles": 25
+    },
+    "sitta inne": {
+      "adjacent": 0,
+      "annotated": 7,
+      "articles": 7
+    },
+    "skilja sig": {
+      "adjacent": 17,
+      "annotated": 17,
+      "articles": 33
+    },
+    "skjuta in": {
+      "adjacent": 0,
+      "annotated": 21,
+      "articles": 21
+    },
+    "skjuta ner": {
+      "adjacent": 0,
+      "annotated": 78,
+      "articles": 78
+    },
+    "skjuta till": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "skjuta upp": {
+      "adjacent": 0,
+      "annotated": 50,
+      "articles": 50
+    },
+    "skjuta ut": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "skola in": {
+      "adjacent": 6,
+      "annotated": 0,
+      "articles": 6
+    },
+    "skriva in sig": {
+      "adjacent": 4,
+      "annotated": 0,
+      "articles": 4
+    },
+    "skriva kontrakt": {
+      "adjacent": 3,
+      "annotated": 0,
+      "articles": 3
+    },
+    "skriva ner": {
+      "adjacent": 0,
+      "annotated": 19,
+      "articles": 19
+    },
+    "skriva på": {
+      "adjacent": 1,
+      "annotated": 7,
+      "articles": 8
+    },
+    "skriva under": {
+      "adjacent": 0,
+      "annotated": 7,
+      "articles": 7
+    },
+    "skriva upp": {
+      "adjacent": 0,
+      "annotated": 19,
+      "articles": 19
+    },
+    "skriva ut": {
+      "adjacent": 0,
+      "annotated": 17,
+      "articles": 17
+    },
+    "skylla ifrån sig": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "skynda på": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "skynda sig": {
+      "adjacent": 0,
+      "annotated": 31,
+      "articles": 31
+    },
+    "skälla ut": {
+      "adjacent": 0,
+      "annotated": 4,
+      "articles": 4
+    },
+    "skära sig": {
+      "adjacent": 0,
+      "annotated": 7,
+      "articles": 7
+    },
+    "skärpa sig": {
+      "adjacent": 0,
+      "annotated": 20,
+      "articles": 20
+    },
+    "sköta om": {
+      "adjacent": 0,
+      "annotated": 6,
+      "articles": 6
+    },
+    "sköta sig": {
+      "adjacent": 0,
+      "annotated": 67,
+      "articles": 67
+    },
+    "slappna av": {
+      "adjacent": 0,
+      "annotated": 23,
+      "articles": 23
+    },
+    "slingra sig": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "slippa undan": {
+      "adjacent": 16,
+      "annotated": 0,
+      "articles": 16
+    },
+    "slita sig": {
+      "adjacent": 0,
+      "annotated": 8,
+      "articles": 8
+    },
+    "slita ut": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "sluta upp": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "slå igen": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "slå igenom": {
+      "adjacent": 0,
+      "annotated": 9,
+      "articles": 9
+    },
+    "slå ihop": {
+      "adjacent": 0,
+      "annotated": 18,
+      "articles": 18
+    },
+    "slå in": {
+      "adjacent": 0,
+      "annotated": 36,
+      "articles": 36
+    },
+    "slå läger": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "slå ner": {
+      "adjacent": 0,
+      "annotated": 63,
+      "articles": 63
+    },
+    "slå runt": {
+      "adjacent": 0,
+      "annotated": 6,
+      "articles": 6
+    },
+    "slå sig": {
+      "adjacent": 0,
+      "annotated": 17,
+      "articles": 17
+    },
+    "slå till": {
+      "adjacent": 0,
+      "annotated": 177,
+      "articles": 177
+    },
+    "slå upp": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "slå ut": {
+      "adjacent": 0,
+      "annotated": 75,
+      "articles": 75
+    },
+    "slå vad": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "slå vakt om": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "slösa bort": {
+      "adjacent": 0,
+      "annotated": 11,
+      "articles": 11
+    },
+    "smyga sig": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "smälla upp": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "sno sig": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "sola sig": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "sova ut": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "spela in": {
+      "adjacent": 0,
+      "annotated": 161,
+      "articles": 161
+    },
+    "spela teater": {
+      "adjacent": 8,
+      "annotated": 0,
+      "articles": 8
+    },
+    "sprida sig": {
+      "adjacent": 0,
+      "annotated": 897,
+      "articles": 897
+    },
+    "springa efter": {
+      "adjacent": 3,
+      "annotated": 0,
+      "articles": 3
+    },
+    "spränga i luften": {
+      "adjacent": 0,
+      "annotated": 15,
+      "articles": 15
+    },
+    "spärra av": {
+      "adjacent": 3,
+      "annotated": 0,
+      "articles": 3
+    },
+    "spåra upp": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "spåra ur": {
+      "adjacent": 0,
+      "annotated": 49,
+      "articles": 49
+    },
+    "stanna av": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "sticka upp": {
+      "adjacent": 0,
+      "annotated": 6,
+      "articles": 6
+    },
+    "stiga av": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "stiga upp": {
+      "adjacent": 0,
+      "annotated": 7,
+      "articles": 7
+    },
+    "straffa sig": {
+      "adjacent": 0,
+      "annotated": 5,
+      "articles": 5
+    },
+    "sträcka sig": {
+      "adjacent": 0,
+      "annotated": 6,
+      "articles": 6
+    },
+    "ställa in": {
+      "adjacent": 0,
+      "annotated": 106,
+      "articles": 106
+    },
+    "ställa om": {
+      "adjacent": 0,
+      "annotated": 11,
+      "articles": 11
+    },
+    "ställa sig": {
+      "adjacent": 0,
+      "annotated": 47,
+      "articles": 47
+    },
+    "ställa till": {
+      "adjacent": 11,
+      "annotated": 151,
+      "articles": 162
+    },
+    "ställa upp": {
+      "adjacent": 0,
+      "annotated": 240,
+      "articles": 240
+    },
+    "ställa ut": {
+      "adjacent": 0,
+      "annotated": 15,
+      "articles": 15
+    },
+    "stänga av": {
+      "adjacent": 0,
+      "annotated": 135,
+      "articles": 135
+    },
+    "stå emot": {
+      "adjacent": 0,
+      "annotated": 11,
+      "articles": 11
+    },
+    "stå i": {
+      "adjacent": 23,
+      "annotated": 0,
+      "articles": 23
+    },
+    "stå sig": {
+      "adjacent": 0,
+      "annotated": 7,
+      "articles": 7
+    },
+    "stå ut": {
+      "adjacent": 0,
+      "annotated": 7,
+      "articles": 7
+    },
+    "stå över": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "stödja sig": {
+      "adjacent": 0,
+      "annotated": 6,
+      "articles": 6
+    },
+    "stöta ihop": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "stöta ut": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "suga upp": {
+      "adjacent": 0,
+      "annotated": 20,
+      "articles": 20
+    },
+    "svinga sig": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "sy ihop": {
+      "adjacent": 0,
+      "annotated": 4,
+      "articles": 4
+    },
+    "säga emot": {
+      "adjacent": 0,
+      "annotated": 15,
+      "articles": 15
+    },
+    "säga ifrån": {
+      "adjacent": 0,
+      "annotated": 28,
+      "articles": 28
+    },
+    "säga till": {
+      "adjacent": 2,
+      "annotated": 15,
+      "articles": 17
+    },
+    "säga upp": {
+      "adjacent": 0,
+      "annotated": 22,
+      "articles": 22
+    },
+    "sänka ner": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "sätta av": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "sätta eld på": {
+      "adjacent": 0,
+      "annotated": 40,
+      "articles": 40
+    },
+    "sätta fart": {
+      "adjacent": 7,
+      "annotated": 0,
+      "articles": 7
+    },
+    "sätta fast": {
+      "adjacent": 0,
+      "annotated": 21,
+      "articles": 21
+    },
+    "sätta igång": {
+      "adjacent": 0,
+      "annotated": 64,
+      "articles": 64
+    },
+    "sätta in": {
+      "adjacent": 0,
+      "annotated": 40,
+      "articles": 40
+    },
+    "sätta på": {
+      "adjacent": 0,
+      "annotated": 4,
+      "articles": 4
+    },
+    "sätta sig": {
+      "adjacent": 0,
+      "annotated": 63,
+      "articles": 63
+    },
+    "sätta stopp för": {
+      "adjacent": 0,
+      "annotated": 14,
+      "articles": 14
+    },
+    "sätta upp": {
+      "adjacent": 0,
+      "annotated": 97,
+      "articles": 97
+    },
+    "sätta ut": {
+      "adjacent": 0,
+      "annotated": 13,
+      "articles": 13
+    },
+    "söka igenom": {
+      "adjacent": 20,
+      "annotated": 0,
+      "articles": 20
+    },
+    "söka upp": {
+      "adjacent": 0,
+      "annotated": 12,
+      "articles": 12
+    },
+    "ta del av": {
+      "adjacent": 7,
+      "annotated": 0,
+      "articles": 7
+    },
+    "ta det lugnt": {
+      "adjacent": 0,
+      "annotated": 39,
+      "articles": 39
+    },
+    "ta efter": {
+      "adjacent": 0,
+      "annotated": 4,
+      "articles": 4
+    },
+    "ta emot": {
+      "adjacent": 0,
+      "annotated": 618,
+      "articles": 618
+    },
+    "ta hand om": {
+      "adjacent": 0,
+      "annotated": 622,
+      "articles": 622
+    },
+    "ta hänsyn till": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "ta i": {
+      "adjacent": 1,
+      "annotated": 23,
+      "articles": 24
+    },
+    "ta igen": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "ta in": {
+      "adjacent": 0,
+      "annotated": 75,
+      "articles": 75
+    },
+    "ta itu med": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "ta medalj": {
+      "adjacent": 248,
+      "annotated": 0,
+      "articles": 248
+    },
+    "ta reda på": {
+      "adjacent": 0,
+      "annotated": 283,
+      "articles": 283
+    },
+    "ta sig": {
+      "adjacent": 0,
+      "annotated": 191,
+      "articles": 191
+    },
+    "ta sig till": {
+      "adjacent": 0,
+      "annotated": 158,
+      "articles": 158
+    },
+    "ta till": {
+      "adjacent": 1,
+      "annotated": 2,
+      "articles": 3
+    },
+    "ta till fånga": {
+      "adjacent": 0,
+      "annotated": 39,
+      "articles": 39
+    },
+    "ta tillbaka": {
+      "adjacent": 0,
+      "annotated": 121,
+      "articles": 121
+    },
+    "ta upp": {
+      "adjacent": 0,
+      "annotated": 101,
+      "articles": 101
+    },
+    "ta ut": {
+      "adjacent": 0,
+      "annotated": 146,
+      "articles": 146
+    },
+    "ta vara på": {
+      "adjacent": 0,
+      "annotated": 13,
+      "articles": 13
+    },
+    "ta över": {
+      "adjacent": 0,
+      "annotated": 483,
+      "articles": 483
+    },
+    "tacka ja": {
+      "adjacent": 0,
+      "annotated": 37,
+      "articles": 37
+    },
+    "tacka nej": {
+      "adjacent": 0,
+      "annotated": 83,
+      "articles": 83
+    },
+    "tala om": {
+      "adjacent": 0,
+      "annotated": 41,
+      "articles": 41
+    },
+    "tala ut": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "tappa humöret": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "titta fram": {
+      "adjacent": 2,
+      "annotated": 0,
+      "articles": 2
+    },
+    "titta in": {
+      "adjacent": 0,
+      "annotated": 5,
+      "articles": 5
+    },
+    "titta på": {
+      "adjacent": 1,
+      "annotated": 2,
+      "articles": 3
+    },
+    "träna in": {
+      "adjacent": 3,
+      "annotated": 0,
+      "articles": 3
+    },
+    "träna upp": {
+      "adjacent": 0,
+      "annotated": 4,
+      "articles": 4
+    },
+    "tränga sig": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "tvätta sig": {
+      "adjacent": 11,
+      "annotated": 0,
+      "articles": 11
+    },
+    "tycka om": {
+      "adjacent": 0,
+      "annotated": 216,
+      "articles": 216
+    },
+    "tycka till": {
+      "adjacent": 1,
+      "annotated": 3,
+      "articles": 4
+    },
+    "tänka efter": {
+      "adjacent": 0,
+      "annotated": 6,
+      "articles": 6
+    },
+    "tänka igenom": {
+      "adjacent": 4,
+      "annotated": 0,
+      "articles": 4
+    },
+    "tänka om": {
+      "adjacent": 0,
+      "annotated": 26,
+      "articles": 26
+    },
+    "tänka sig": {
+      "adjacent": 0,
+      "annotated": 185,
+      "articles": 185
+    },
+    "tänka till": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "tänka ut": {
+      "adjacent": 0,
+      "annotated": 6,
+      "articles": 6
+    },
+    "täppa till": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "uppföra sig": {
+      "adjacent": 0,
+      "annotated": 12,
+      "articles": 12
+    },
+    "utbilda sig": {
+      "adjacent": 102,
+      "annotated": 0,
+      "articles": 102
+    },
+    "uttala sig": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "uttrycka sig": {
+      "adjacent": 1,
+      "annotated": 0,
+      "articles": 1
+    },
+    "vara till": {
+      "adjacent": 1,
+      "annotated": 166,
+      "articles": 167
+    },
+    "veta om": {
+      "adjacent": 0,
+      "annotated": 440,
+      "articles": 440
+    },
+    "vila ut": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "vilja sig": {
+      "adjacent": 0,
+      "annotated": 4,
+      "articles": 4
+    },
+    "vilja till": {
+      "adjacent": 1,
+      "annotated": 2,
+      "articles": 3
+    },
+    "visa sig": {
+      "adjacent": 0,
+      "annotated": 169,
+      "articles": 169
+    },
+    "visa upp": {
+      "adjacent": 0,
+      "annotated": 105,
+      "articles": 105
+    },
+    "vräka sig": {
+      "adjacent": 0,
+      "annotated": 3,
+      "articles": 3
+    },
+    "väga upp": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "välja ut": {
+      "adjacent": 0,
+      "annotated": 95,
+      "articles": 95
+    },
+    "vända sig": {
+      "adjacent": 0,
+      "annotated": 10,
+      "articles": 10
+    },
+    "vänja sig": {
+      "adjacent": 0,
+      "annotated": 43,
+      "articles": 43
+    },
+    "vänta barn": {
+      "adjacent": 0,
+      "annotated": 26,
+      "articles": 26
+    },
+    "vänta in": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "vänta sig": {
+      "adjacent": 0,
+      "annotated": 70,
+      "articles": 70
+    },
+    "växa upp": {
+      "adjacent": 0,
+      "annotated": 114,
+      "articles": 114
+    },
+    "ägna sig åt": {
+      "adjacent": 0,
+      "annotated": 2,
+      "articles": 2
+    },
+    "ändra sig": {
+      "adjacent": 0,
+      "annotated": 529,
+      "articles": 529
+    },
+    "äta upp": {
+      "adjacent": 0,
+      "annotated": 25,
+      "articles": 25
+    },
+    "åka dit": {
+      "adjacent": 0,
+      "annotated": 1,
+      "articles": 1
+    },
+    "åka fast": {
+      "adjacent": 0,
+      "annotated": 125,
+      "articles": 125
+    },
+    "åka på": {
+      "adjacent": 2,
+      "annotated": 3,
+      "articles": 5
+    },
+    "åka till landet": {
+      "adjacent": 10,
+      "annotated": 0,
+      "articles": 10
+    },
+    "åka ut": {
+      "adjacent": 67,
+      "annotated": 0,
+      "articles": 67
+    },
+    "ångra sig": {
+      "adjacent": 0,
+      "annotated": 81,
+      "articles": 81
+    },
+    "önska sig": {
+      "adjacent": 3,
+      "annotated": 0,
+      "articles": 3
+    },
+    "öva sig": {
+      "adjacent": 5,
+      "annotated": 0,
+      "articles": 5
+    }
+  },
+  "candidates_sha256": "7e27fca0ef8e9ff55afc65740425d4a77eaa9ef563b60699c173a0007156b64b",
+  "credit": "Språkbanken, Göteborgs universitet; 8 Sidor",
+  "inventory_sha256": "be6b9a39eddf28e5789848f8a596d2ed8b66e716681ea55060a453d16a257223",
+  "license": "CC-BY-4.0",
+  "method": "Distinct article URLs across scrambled text blocks; unique linked VB vbm annotation (optionally extended by a literal adjacent tail) preferred; otherwise longest adjacent active verb lemma + literal tail, with dependency-checked particles. Counts are automatic expression-level evidence, not sense frequencies.",
+  "metrics": {
+    "articles": 45163,
+    "candidates": 1462,
+    "matched_phrases": 485,
+    "sentences": 539256,
+    "text_blocks": 539008,
+    "tokens": 5704414
+  },
+  "schema_version": 1,
+  "sha256": "19cdedbc28a754d9aa996fd3ccfd3ace4c40b0cc19f9791e291f3d730d6e2a01",
+  "source": "https://doi.org/10.23695/f6ds-f045"
+}
