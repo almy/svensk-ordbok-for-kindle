@@ -1,10 +1,13 @@
 import io
+import bz2
+import json
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest.mock import patch
 
-from ordbok import resources
+from ordbok import expression_frequency, resources
 
 
 def xml(value):
@@ -49,6 +52,87 @@ def upgraded(word="bil 2", pos="subst.", witness="bilen"):
 
 
 class ResourcesTests(unittest.TestCase):
+    def test_expression_frequency_prefers_annotations_and_guards_fallbacks(self):
+        def sentence(*words):
+            root = ET.Element("sentence")
+            for value, attrs in words:
+                ET.SubElement(root, "w", attrs).text = value
+            return root
+
+        candidates = {"komma på", "komma ihåg", "ta hand om", "ta hand"}
+        verb = {"pos": "VB", "lex": "|komma..vb.1|", "msd": "VB.PRS.AKT", "ref": "1"}
+        particle = {"pos": "PP", "deprel": "PL", "dephead": "1"}
+        cases = [
+            ([("kom", dict(verb, lex="|komma..vb.1|komma_ihåg..vbm.1|")),
+              ("ihåg", dict(particle, pos="PL", lex="|komma_ihåg..vbm.1:1|"))],
+             ({"komma ihåg"}, set())),
+            ([("kom", dict(verb, lex="|komma_på..vbm.1|komma_ihåg..vbm.1|"))],
+             (set(), set())),
+            ([("kom", verb), ("på", particle)], (set(), {"komma på"})),
+            ([("kom", verb), ("på", dict(particle, deprel="AA"))], (set(), set())),
+            ([("kom", verb), ("på", dict(particle, dephead="2"))], (set(), set())),
+            ([("kom", dict(verb, pos="NN")), ("på", particle)], (set(), set())),
+            ([("kom", dict(verb, lex="|komma..vb.1|koma..vb.1|")), ("på", particle)],
+             (set(), set())),
+            ([("kom", dict(verb, msd="VB.PRS.SFO")), ("på", particle)], (set(), set())),
+            ([("kom", dict(verb, lex="|komma_på_obestånd..vbm.1|")), ("på", particle)],
+             (set(), set())),
+            ([("kom", dict(verb, lex="|komma_på..vbm.1|")),
+              ("på", dict(particle, deprel="AA", lex="|komma_på..vbm.1:1|"))],
+             (set(), set())),
+            ([("kom", dict(verb, lex="|komma_på..vbm.1|"))], (set(), set())),
+            ([("kom", verb), (",", {"pos": "MID"}), ("på", particle)], (set(), set())),
+            ([("tar", dict(verb, lex="|ta..vb.1|")), ("hand", {"pos": "NN"}),
+              ("om", {"pos": "PP"})], (set(), {"ta hand om"})),
+            ([("tar", dict(verb, lex="|ta..vb.1|ta_hand..vbm.1|")),
+              ("hand", {"pos": "NN", "lex": "|hand..nn.1|ta_hand..vbm.1:1|"}),
+              ("om", {"pos": "PP"})], ({"ta hand om"}, set())),
+        ]
+        for words, expected in cases:
+            with self.subTest(words=words):
+                self.assertEqual(expression_frequency.sentence_matches(sentence(*words), candidates), expected)
+        nested = ET.fromstring(
+            '<sentence><token pos="VB" lex="|komma..vb.1|" msd="VB.PRS.AKT" ref="1">Kom</token>'
+            '<ne><token pos="PL" deprel="PL" dephead="1">på</token></ne></sentence>',
+        )
+        self.assertEqual(expression_frequency.sentence_matches(nested, candidates), (set(), {"komma på"}))
+
+    def test_expression_frequency_counts_distinct_articles_deterministically(self):
+        inventory = (
+            '<inventory><lemma-entry><form>kommer</form><pos>verb</pos>'
+            '<inflection>kom kommit kom! komma</inflection></lemma-entry>'
+            '<lemma-entry><form>kommer på</form><pos>verb</pos>'
+            '<lexeme><definition>upptäcka</definition></lexeme></lemma-entry></inventory>'
+        )
+        sentence = (
+            '<sentence><w pos="VB" lex="|komma_på..vbm.1|" ref="1">Kom</w>'
+            '<w pos="PL" deprel="PL" dephead="1" lex="|komma_på..vbm.1:1|">på</w></sentence>'
+            '<sentence><w pos="VB" lex="|komma..vb.1|" msd="VB.PRS.AKT" ref="1">kommer</w>'
+            '<w pos="PP" deprel="PL" dephead="1">på</w></sentence>'
+        )
+        with tempfile.TemporaryDirectory(dir=".") as directory:
+            root = Path(directory)
+            source, entries = root / "corpus.bz2", root / "inventory.xml"
+            source.write_bytes(bz2.compress(
+                ('<corpus><corpus>'
+                 f'<text url="article-1">{sentence * 2}</text>'
+                 f'<text url="article-2">{sentence}</text>'
+                 f'<text url="article-1">{sentence}</text>'
+                 '</corpus></corpus>').encode(),
+            ))
+            entries.write_text(inventory, encoding="utf-8")
+            with patch.object(resources, "verify") as verify:
+                data = expression_frequency.extract(source, entries)
+                again = expression_frequency.extract(source, entries)
+            verify.assert_called_with(source, expression_frequency.ARCHIVE_HASH)
+            self.assertEqual(data, again)
+            self.assertEqual(data["by_phrase"], {
+                "komma på": {"articles": 2, "annotated": 2, "adjacent": 2},
+            })
+            self.assertEqual(data["metrics"]["articles"], 2)
+            self.assertEqual(data["metrics"]["sentences"], 8)
+            self.assertNotIn("upptäcka", json.dumps(data))
+
     def test_exact_extra_forms_and_candidate_evidence_only(self):
         lemma = upgraded()
         lexeme = ET.tostring(lemma.find("lexeme"))

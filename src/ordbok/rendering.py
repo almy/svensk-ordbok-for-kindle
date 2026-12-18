@@ -22,6 +22,7 @@ from ordbok.lexical import (
 )
 from ordbok.pronunciation import decode_valency, decode_word_stress, lexin_to_ipa
 from ordbok.alignment import resolve_english_glosses
+from ordbok.expressions import Expression, discover_expressions
 
 
 def _unranked(value: str) -> str:
@@ -118,7 +119,19 @@ def _sense_guide(lexemes: list[ET.Element], headword: str) -> str:
             cues.append(f"<b>{index}.</b> {esc(textwrap.shorten(cue, 68, placeholder='…'))}")
     return f'<p class="sense-guide"><i>Betydelser:</i> {" · ".join(cues)}</p>' if cues else ""
 
-def render_entry(lemma: ET.Element, entry_id: int, enrichments: dict[str, Any] | None = None, english_glosses: dict[Any, Any] | None = None) -> str:
+def _render_expressions(expressions: Iterable[Expression], label: str) -> str:
+    rows = []
+    for expression in expressions:
+        meanings = "; ".join(
+            esc(swedish) + (f", <span lang=\"en\">{esc(english)}</span>" if english else "")
+            for swedish, english in expression.meanings
+        )
+        rows.append(f"<li><b>{esc(expression.phrase)}</b> → {meanings}</li>")
+    return f'<div class="expressions"><p><i>{label}:</i></p><ul>{"".join(rows)}</ul></div>' if rows else ""
+
+
+def render_entry(lemma: ET.Element, entry_id: int, enrichments: dict[str, Any] | None = None, english_glosses: dict[Any, Any] | None = None, *, expressions: Iterable[Expression] = ()) -> str:
+    expressions = list(expressions)
     lemma = reader_lemma(lemma)
     raw_form = child_text(lemma, "form")
     if not raw_form:
@@ -202,12 +215,28 @@ def render_entry(lemma: ET.Element, entry_id: int, enrichments: dict[str, Any] |
     if entry_gloss:
         lines.append(f'<p class="gloss-en"><i>Engelska:</i> {esc(entry_gloss)}</p>')
 
+    preview_count = min(3, len(expressions))
+    if preview_count:
+        # Keep the second meaning within the benchmark's 500-character preview.
+        def visible_length(markup: str) -> int:
+            return len(unescape(re.sub(r"<[^>]+>", "", markup)))
+
+        budget = 240
+        if len(rendered_senses) > 1:
+            budget = min(budget, 500 - visible_length("".join(lines) + rendered_senses[0]))
+        while preview_count:
+            preview = _render_expressions(expressions[:preview_count], "Uttryck")
+            if visible_length(preview) <= budget:
+                lines.append(preview)
+                break
+            preview_count -= 1
     if len(rendered_senses) > 1:
         lines.append("<ol>" + "".join(f"<li>{sense}</li>" for sense in rendered_senses) + "</ol>")
     elif rendered_senses:
         lines.append(rendered_senses[0])
 
     lines.extend(details)
+    lines.append(_render_expressions(expressions[preview_count:], "Fler partikelverb och uttryck" if preview_count else "Uttryck"))
     pairs = unique(text(node) for node in lemma.findall("news-pair"))
     if pairs:
         lines.append(f'<p class="news-pairs"><i>Verb och objekt i 8 Sidor:</i> {esc(" · ".join(pairs))}</p>')
@@ -326,6 +355,7 @@ DOCUMENT_FOOTER = """</mbp:frameset>
 
 def render_dictionary(lemmas: Iterable[ET.Element], out: TextIO, overlay_path: Path | None = None, english_glosses: dict[tuple[str, str], list[list[str]]] | None = None, english_idioms: dict[tuple[str, str], str] | None = None) -> None:
     all_lemmas = prepared_lemmas(lemmas, overlay_path, english_glosses, english_idioms)
+    expressions = discover_expressions((lemma for lemma, _ in all_lemmas), english_glosses)
     out.write(document_header())
 
     previous_initial = ""
@@ -334,7 +364,7 @@ def render_dictionary(lemmas: Iterable[ET.Element], out: TextIO, overlay_path: P
         if previous_initial and initial and initial != previous_initial:
             out.write("<mbp:pagebreak />\n")
         previous_initial = initial or previous_initial
-        entry = render_entry(lemma, entry_id, enrichments, english_glosses)
+        entry = render_entry(lemma, entry_id, enrichments, english_glosses, expressions=expressions.get(id(lemma), ()))
         if entry:
             out.write(entry + "\n")
 
@@ -417,6 +447,7 @@ def render_dictionary_files(lemmas: Iterable[ET.Element], output_dir: Path, over
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "dictionary.css").write_text(DICTIONARY_CSS, encoding="utf-8")
     items = sorted(prepared_lemmas(lemmas, overlay_path, english_glosses, english_idioms), key=lambda item: swedish_sort_key(item[0]))
+    expressions = discover_expressions((lemma for lemma, _ in items), english_glosses)
     groups: dict[str, list[tuple[ET.Element, dict[str, Any]]]] = {}
     for item in items:
         groups.setdefault(entry_initial(item[0]) or "other", []).append(item)
@@ -438,7 +469,7 @@ def render_dictionary_files(lemmas: Iterable[ET.Element], output_dir: Path, over
             path.write_text(document_header() + "\n".join(chunks) + "\n" + DOCUMENT_FOOTER, encoding="utf-8")
             paths.append(path); chunks = []; size = overhead; part += 1
         for lemma, enrichments in group:
-            rendered = render_entry(lemma, entry_id, enrichments, english_glosses)
+            rendered = render_entry(lemma, entry_id, enrichments, english_glosses, expressions=expressions.get(id(lemma), ()))
             if omission_report is not None:
                 if rendered:
                     indexed.update(

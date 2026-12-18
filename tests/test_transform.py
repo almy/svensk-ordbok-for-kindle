@@ -6,9 +6,311 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from ordbok import transform
+from ordbok.expressions import _citation, _verb_forms, discover_expressions
 
 
 class TransformTests(unittest.TestCase):
+    def test_expression_discovery_surfaces_passa_pa_without_changing_sources_or_lookups(self):
+        lemmas = [
+            ET.fromstring(
+                '<lemma-entry><form>passar</form><pos>verb</pos>'
+                '<inflection>passade passat passa(!)</inflection><lookup>passas</lookup>'
+                '<lexeme><definition>vara lämplig</definition></lexeme>'
+                '<lexeme><definition>se efter, vakta</definition></lexeme></lemma-entry>'
+            ),
+            ET.fromstring(
+                '<lemma-entry><form>passar på</form><pos>verb</pos>'
+                '<inflection>passade passat passa(!)</inflection>'
+                '<lexeme><definition>vara vaksam; ta tillfället i akt</definition>'
+                '<english>take the chance</english></lexeme></lemma-entry>'
+            ),
+        ]
+        before = [(ET.tostring(lemma), transform.lemma_source_hash(lemma)) for lemma in lemmas]
+        index = discover_expressions(iter(lemmas))
+        baseline = transform.render_entry(lemmas[0], 1)
+        rendered = transform.render_entry(lemmas[0], 1, expressions=index[id(lemmas[0])])
+        self.assertIn('<b>passa på</b> → ta tillfället i akt, <span lang="en">take the chance</span>', rendered)
+        self.assertIn('value="passade"', rendered)
+        self.assertIn('value="passa"', rendered)
+        self.assertIn('value="passas"', rendered)
+        self.assertLess(rendered.index('sense-guide'), rendered.index('class="expressions"'))
+        self.assertLess(rendered.index('class="expressions"'), rendered.index('<ol>'))
+        self.assertEqual(rendered[:rendered.index('</idx:orth>')], baseline[:baseline.index('</idx:orth>')])
+        self.assertEqual(
+            [(ET.tostring(lemma), transform.lemma_source_hash(lemma)) for lemma in lemmas], before,
+        )
+        self.assertNotIn('href=', rendered)
+
+        # Long definitions leave no room for a preview before the second sense.
+        lemmas[0].find("lexeme/definition").text = "lämplig " * 60
+        crowded = transform.render_entry(lemmas[0], 1, expressions=index[id(lemmas[0])])
+        self.assertLess(crowded.index("</ol>"), crowded.index('class="expressions"'))
+        self.assertEqual(crowded.count("<b>passa på</b>"), 1)
+
+    def test_expression_discovery_prioritizes_three_distinct_phrases_and_defers_rest(self):
+        verb = ET.fromstring(
+            '<lemma-entry saldo_lemgram="ta..vb.1"><form>tar</form><pos>verb</pos>'
+            '<inflection>tog tagit ta(g)! ta(ga)</inflection>'
+            '<lexeme><definition>gripa</definition></lexeme></lemma-entry>'
+        )
+        phrases = [
+            ("tar av", "avlägsna", "verb"),
+            ("ta del av", "få veta", "uttryck"),
+            ("tar reda på", "skaffa sig kännedom om", "verb"),
+            ("ta hänsyn till", "ta med i beräkningen", "uttryck"),
+            ("ta hand om", "vårda", "uttryck"),
+            ("tar hand om någon/något", "vårdar någon; tar ansvar för något", "uttryck"),
+        ]
+        lemmas = [verb] + [
+            ET.fromstring(
+                f'<lemma-entry><form>{phrase}</form><pos>{pos}</pos>'
+                f'<lexeme><definition>{meaning}</definition></lexeme></lemma-entry>'
+            )
+            for phrase, meaning, pos in phrases
+        ]
+        frequencies = {
+            "ta reda på": {"articles": 30},
+            "ta hänsyn till": {"articles": 20},
+            "ta hand om": {"articles": 10},
+        }
+        expressions = discover_expressions(lemmas, frequencies=frequencies)[id(verb)]
+        self.assertEqual([item.phrase for item in expressions[:3]], ["ta reda på", "ta hänsyn till", "ta hand om"])
+        rendered = transform.render_entry(verb, 1, expressions=expressions)
+        top, remaining = rendered.split('<p>gripa</p>')
+        self.assertEqual(top.count('<li><b>'), 3)
+        self.assertEqual(remaining.count('<li><b>'), 2)
+        self.assertIn("Fler partikelverb och uttryck", remaining)
+        self.assertEqual(rendered.count('<b>ta hand om</b>'), 1)
+        reversed_index = discover_expressions(reversed(lemmas), frequencies=frequencies)
+        self.assertEqual(expressions, reversed_index[id(verb)])
+        tied = discover_expressions(lemmas, frequencies={})[id(verb)]
+        self.assertEqual([item.phrase for item in tied], [
+            "ta av", "ta del av", "ta hand om", "ta hänsyn till", "ta reda på",
+        ])
+        self.assertEqual(tied, discover_expressions(reversed(lemmas), frequencies={})[id(verb)])
+
+    def test_expression_discovery_uses_generated_idioms_and_only_aligned_english(self):
+        verb = ET.fromstring(
+            '<lemma-entry><form>kommer</form><pos>verb</pos><inflection>kom kommit komma</inflection>'
+            '<lexeme><definition>anlända</definition>'
+            '<idiom>komma ihåg ("minnas")</idiom></lexeme></lemma-entry>'
+        )
+        particle = ET.fromstring(
+            '<lemma-entry><form>kommer på</form><pos>verb</pos>'
+            '<lexeme><definition>ertappa</definition></lexeme>'
+            '<lexeme><definition>komma ihåg, upptäcka</definition></lexeme></lemma-entry>'
+        )
+        glosses = {
+            ("kommer på", "verb", ""): {
+                "per_sense": ["chance upon", ""], "entry_level": "unverified",
+            },
+        }
+        english_idioms = {("kommer", 'komma ihåg ("minnas")'): "remember"}
+        items = transform.prepared_lemmas([verb, particle], None, glosses, english_idioms)
+        frequencies = {"komma på": {"articles": 2}}
+        expressions = discover_expressions(
+            (lemma for lemma, _ in items), glosses, frequencies=frequencies,
+        )[id(verb)]
+        self.assertEqual([item.phrase for item in expressions], ["komma på", "komma ihåg"])
+        self.assertEqual(expressions[0].meanings, (("ertappa", "chance upon"), ("komma ihåg, upptäcka", "")))
+        self.assertEqual(expressions[1].meanings, (("minnas", "remember"),))
+        glosses[("kommer på", "verb", "")]["per_sense"] = None
+        expressions = discover_expressions(
+            (lemma for lemma, _ in items), glosses, frequencies=frequencies,
+        )[id(verb)]
+        self.assertEqual(expressions[0].meanings, (("ertappa", ""), ("komma ihåg, upptäcka", "")))
+
+    def test_expression_discovery_excludes_nonverbs_substrings_and_ambiguous_matches(self):
+        def lemma(form, pos, meaning, inflection=""):
+            return ET.fromstring(
+                f'<lemma-entry><form>{form}</form><pos>{pos}</pos><inflection>{inflection}</inflection>'
+                f'<lexeme><definition>{meaning}</definition></lexeme></lemma-entry>'
+            )
+
+        base = lemma("passar", "verb", "vara lämplig", "passade passat passa")
+        ambiguous = lemma("passar 2", "verb", "annan betydelse", "passade passat passa")
+        particle = lemma("passar på", "verb", "ta tillfället i akt")
+        self.assertEqual(discover_expressions([base, ambiguous, particle]), {})
+        noun = lemma("pass", "subst.", "tillstånd")
+        nonverb_phrase = lemma("passar in", "subst.", "inte ett verb")
+        substring = lemma("anpassar sig", "verb", "anpassa sig")
+        self.assertEqual(discover_expressions([base, noun, nonverb_phrase, substring]), {})
+        conflicting = lemma("passar på 2", "verb", "annan betydelse")
+        index = discover_expressions([base, particle, conflicting])
+        self.assertFalse(index.get(id(base)))
+        unknown = lemma("passar till", "verb", "")
+        self.assertFalse(discover_expressions([base, unknown]).get(id(base)))
+
+    def test_expression_discovery_rejects_inflected_idioms_and_unreliable_citations(self):
+        bases = [
+            ("är", "var varit var! vara"),
+            ("vill", "ville velat vilja"),
+            ("roffar", "roffde rofft roff(!)"),
+            ("varder", "vart"),
+        ]
+        lemmas = [
+            ET.fromstring(
+                f'<lemma-entry><form>{form}</form><pos>verb</pos><inflection>{forms}</inflection>'
+                '<lexeme><definition>verb</definition></lexeme></lemma-entry>'
+            )
+            for form, forms in bases
+        ]
+        lemmas += [
+            ET.fromstring(
+                f'<lemma-entry><form>{phrase}</form><pos>{pos}</pos>'
+                '<lexeme><definition>källbetydelse</definition></lexeme></lemma-entry>'
+            )
+            for phrase, pos in [
+                ("var fjortonde dag", "uttryck"),
+                ("vill ni vara vänliga och gå nu", "uttryck"),
+                ("roffar åt sig", "uttryck"),
+                ("roffar åt sig", "verb"),
+                ("vart skall du hän?", "uttryck"),
+            ]
+        ]
+        before = [ET.tostring(lemma) for lemma in lemmas]
+        self.assertEqual(discover_expressions(lemmas), {})
+        self.assertEqual([ET.tostring(lemma) for lemma in lemmas], before)
+
+    def test_expression_discovery_preserves_infinitive_idiom_wording(self):
+        lemmas = [
+            ET.fromstring(
+                '<lemma-entry><form>tar</form><pos>verb</pos><inflection>tog tagit ta(g)! ta(ga)</inflection>'
+                '<lexeme><definition>gripa</definition></lexeme></lemma-entry>'
+            ),
+            ET.fromstring(
+                '<lemma-entry><form>Ta hand om någon</form><pos>uttryck</pos>'
+                '<lexeme><definition>vårda någon</definition></lexeme></lemma-entry>'
+            ),
+            ET.fromstring(
+                '<lemma-entry><form>tar någon på orden</form><pos>uttryck</pos>'
+                '<lexeme><definition>tror på vad någon säger</definition></lexeme></lemma-entry>'
+            ),
+            ET.fromstring(
+                '<lemma-entry><form>tar av</form><pos>verb</pos>'
+                '<lexeme><definition>avlägsna</definition></lexeme></lemma-entry>'
+            ),
+        ]
+        expressions = discover_expressions(
+            lemmas, frequencies={"ta hand om": {"articles": 3}},
+        )[id(lemmas[0])]
+        self.assertEqual([item.phrase for item in expressions], ["Ta hand om någon", "ta av"])
+        rendered = transform.render_entry(lemmas[0], 1, expressions=expressions)
+        self.assertIn('<b>Ta hand om någon</b> → vårda någon', rendered)
+        self.assertNotIn("ta någon på orden", rendered)
+
+    def test_expression_citations_require_infinitive_evidence_not_a_last_inflected_form(self):
+        cases = [
+            ("passar", "passade passat passa(!)", "passa"),
+            ("kommer", "kom kommit kom! komma", "komma"),
+            ("lägger", "la(de) lagt lägg! lägga", "lägga"),
+            ("tar", "tog tagit ta(g)! ta(ga)", "ta"),
+            ("håller", "höll hållit håll! hålla", "hålla"),
+            ("är", "var varit var! vara", "vara"),
+            ("ser", "såg sett se(!)", "se"),
+            ("syns", "syntes synts synas", "synas"),
+            ("avfolkas", "avfolkades avfolkats avfolkas", "avfolkas"),
+            ("förlikas", "förlikades förlikats förlikas(!)", "förlikas"),
+            ("sanna", "sannade", "sanna"),
+            ("roffar", "roffde rofft roff(!)", ""),
+            ("varder", "vart", ""),
+            ("må", "måtte", ""),
+            ("månde", "", ""),
+            ("kommer", "kom kommit kom!", ""),
+        ]
+        for form, inflection, expected in cases:
+            with self.subTest(form=form, inflection=inflection):
+                lemma = ET.fromstring(
+                    f'<lemma-entry><form>{form}</form><pos>verb</pos>'
+                    f'<inflection>{inflection}</inflection></lemma-entry>'
+                )
+                self.assertEqual(_citation(lemma, _verb_forms(lemma)), expected)
+        saldo = ET.fromstring(
+            '<lemma-entry saldo_lemgram="bli..vb.1"><form>blir</form><pos>verb</pos>'
+            '<lookup>bli</lookup></lemma-entry>'
+        )
+        self.assertEqual(_citation(saldo, _verb_forms(saldo)), "bli")
+        saldo.set("saldo_lemgram", "gissa..vb.1")
+        self.assertEqual(_citation(saldo, _verb_forms(saldo)), "")
+
+    def test_expression_discovery_is_shared_by_single_and_split_dictionary_rendering(self):
+        lemmas = [
+            ET.fromstring(
+                '<lemma-entry source-kind="lexin"><form>lägger</form><pos>verb</pos>'
+                '<inflection>la(de) lagt lägg! lägga</inflection>'
+                '<lexeme><definition>placera</definition></lexeme></lemma-entry>'
+            ),
+            ET.fromstring(
+                '<lemma-entry source-kind="idiom"><form>lägga märke till</form><pos>uttryck</pos>'
+                '<lexeme><definition>uppmärksamma</definition></lexeme></lemma-entry>'
+            ),
+        ]
+        output = io.StringIO()
+        transform.render_dictionary(iter(lemmas), output)
+        with tempfile.TemporaryDirectory(dir=".") as tmp:
+            paths = transform.render_dictionary_files(iter(lemmas), Path(tmp), max_bytes=2000)
+            split = "".join(path.read_text(encoding="utf-8") for path in paths)
+        for rendered in (output.getvalue(), split):
+            self.assertIn('<b>lägga märke till</b> → uppmärksamma', rendered)
+            self.assertEqual(rendered.count('<idx:entry '), 2)
+            self.assertEqual(rendered.count('<idx:orth value="lägga märke till">'), 1)
+            self.assertIn('<idx:iform value="la" exact="yes" />', rendered)
+            self.assertIn('<idx:iform value="lade" exact="yes" />', rendered)
+
+    def test_expression_guides_follow_only_unambiguous_explicit_verb_references(self):
+        def entry(form, pos, inflection="", definition=""):
+            node = ET.Element("lemma-entry", {"source-kind": "lexin"})
+            for tag, value in (("form", form), ("pos", pos), ("inflection", inflection)):
+                ET.SubElement(node, tag).text = value
+            ET.SubElement(ET.SubElement(node, "lexeme"), "definition").text = definition
+            return node
+
+        for form, target, paradigm, phrase in [
+            ("kom", "kommer", "kom kommit kom! komma", "kommer på"),
+            ("höll", "håller", "höll hållit håll! hålla", "håller med"),
+        ]:
+            with self.subTest(form=form):
+                owner = entry(target, "verb", paradigm, "källbetydelse")
+                redirect = entry(form, f"se {target}")
+                expression = entry(phrase, "verb", definition="uttryckets betydelse")
+                lemmas = [owner, redirect, expression]
+                before = [(ET.tostring(node), transform.lemma_source_hash(node)) for node in lemmas]
+                index = discover_expressions(lemmas, frequencies={})
+                self.assertEqual(index[id(redirect)], index[id(owner)])
+                baseline = transform.render_entry(redirect, 1)
+                rendered = transform.render_entry(redirect, 1, expressions=index[id(redirect)])
+                self.assertEqual(rendered.split("</idx:orth>")[0], baseline.split("</idx:orth>")[0])
+                self.assertEqual([(ET.tostring(node), transform.lemma_source_hash(node)) for node in lemmas], before)
+                output = io.StringIO()
+                transform.render_dictionary(iter(lemmas), output)
+                with tempfile.TemporaryDirectory(dir=".") as tmp:
+                    paths = transform.render_dictionary_files(iter(lemmas), Path(tmp), max_bytes=2000)
+                    split = "".join(path.read_text(encoding="utf-8") for path in paths)
+                for document in (output.getvalue(), split):
+                    alias_entry = document.split(f'<idx:orth value="{form}">', 1)[1].split("</idx:entry>", 1)[0]
+                    self.assertIn("uttryckets betydelse", alias_entry)
+                    self.assertIn(f"se {target}", alias_entry)
+                    self.assertNotIn("källbetydelse", alias_entry)
+
+                for extra in [
+                    entry(form + " 2", "subst."),
+                    entry(target + " 2", "verb", paradigm),
+                    entry(target, "subst."),
+                ]:
+                    self.assertNotIn(id(redirect), discover_expressions([*lemmas, extra], frequencies={}))
+                for bad_form, bad_pos in [
+                    (form + " 1", f"se {target}"),
+                    ("okänd", f"se {target}"),
+                    (form, f"se {target} 1"),
+                    (form, f"se {target}, annat"),
+                    (form, "se annat"),
+                    (form, "subst."),
+                ]:
+                    bad = entry(bad_form, bad_pos)
+                    self.assertNotIn(id(bad), discover_expressions([owner, bad, expression], frequencies={}))
+                owner.find("form").text = target + " 1"
+                self.assertNotIn(id(redirect), discover_expressions(lemmas, frequencies={}))
+
     def test_lookup_form_strips_lexin_markup(self):
         self.assertEqual(transform.lookup_form("abort~rådgivning 2"), "abortrådgivning")
         self.assertEqual(transform.lookup_form("arbetsmarknads~institut (AMI)"), "arbetsmarknadsinstitut")

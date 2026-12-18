@@ -83,8 +83,18 @@ Try the following examples:
 | *poliserna* | *polis* | the police officers |
 | *skrevs* | *skriver* | was written |
 
-You can also try selecting a multiword expression such as *skynda på*
-or *komma på*. Support for multiword lookup may vary by device.
+If selecting a whole phrase opens translation instead of the dictionary,
+try selecting just the verb. In *Vi passade på att bada*, press and hold
+**passade**. In the [local build](#build-from-source), the entry for
+**passar** also shows *passa på* (“take the chance”). Up to three
+expressions appear near the top, with the rest after the definitions.
+
+Try **kom** in *Jag kom på en idé*. Whether Kindle opens **kom** or
+**kommer**, scroll past the definitions if *komma på* isn't among the
+first expressions. The order reflects
+usage in [8 Sidor](https://sprakbanken.se/en/resources/attasidor), a
+Swedish news source, not the sentence you're reading. These expression
+guides aren't in v0.1.0.
 
 ### Compatibility
 
@@ -138,7 +148,9 @@ can build offline.
 The build writes `dist/svsv.epub`, `dist/svsv.opf` and the dictionary's
 XHTML files. To check conversion with Kindle Previewer 4, run `make kindle`.
 If Previewer isn't at the [default location](Makefile), set `KINDLE_PREVIEWER`
-to the path of its command-line executable.
+to the path of its command-line executable. Previewer checks conversion
+and layout. Testing which entry opens when you select a word in another
+book [requires a Kindle e-reader](https://kdp.amazon.com/en_US/help/topic/G2HXJS944GL88DNV).
 
 To [install your build](#install-on-a-kindle-e-reader), use `dist/svsv.epub`
 or `dist/svsv.opf` in Previewer instead of the downloaded EPUB.
@@ -216,12 +228,18 @@ files in `data/sources/extra/`. The FrameNet and Constructicon links in
 `build/resource-candidates.jsonl` are suggestions for review, not confirmed
 matches to individual meanings.
 
-To refresh the news examples, download the
+To refresh the news examples and expression rankings, run `make` to
+prepare the inventory, then download the
 [8 Sidor XML](https://sprakbanken.se/nedladdningar/attasidor.xml.bz2) and run:
 
 ```sh
 PYTHONPATH=src python3 -m ordbok.collocations attasidor.xml.bz2 data/linguistic/collocations.json
+PYTHONPATH=src python3 -m ordbok.expression_frequency attasidor.xml.bz2 build/inventory.xml data/linguistic/expression-frequency.json
 ```
+
+Each article counts at most once per expression. Ties and expressions
+without a match are ordered by word count, then alphabetically. The
+build uses the checked-in counts, so it doesn't need the news archive.
 
 ## Optional: generate learner text with AI
 

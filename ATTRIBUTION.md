@@ -47,7 +47,17 @@ download URLs, and checksums.
 | Språkbanken (2021). [Swedish Constructicon](https://doi.org/10.23695/18nd-8m03) | Candidate construction references for editorial review |
 | Dana Dannélls, Maria Toporowska Gronostaj, Karin Friberg Heppin, and others. Språkbanken (2021). [Swedish FrameNet](https://doi.org/10.23695/f1sz-0572) | Candidate semantic frame references for editorial review |
 | Elena Volodina and Sofie Johansson Kokkinakis (2017). [Kelly](https://doi.org/10.23695/6act-rs25), Språkbanken | Lemma-level priority and CEFR band, not a level for each sense |
-| Språkbanken (2025). [8 Sidor](https://doi.org/10.23695/f6ds-f045) | Selected verb-object pairs with verbs normalized to infinitives and counts of distinct source texts |
+| Språkbanken (2025). [8 Sidor](https://doi.org/10.23695/f6ds-f045) | Selected verb-object pairs and expression frequencies, counting distinct source texts |
+
+`data/linguistic/expression-frequency.json` records the pinned corpus checksum,
+inventory and candidate checksums, extraction method, and article counts.
+Regenerate explicitly with `make expression-frequency` after placing the pinned
+archive at `build/attasidor.xml.bz2`; ordinary and preview builds use only the
+checked-in aggregate, offline. The importer prefers unambiguous multiword verb
+annotations and otherwise uses conservative adjacent, lemmatized matches.
+These automatic counts rank expressions, not individual meanings; unattested
+phrases tie at zero, with word count and normalized spelling as stable fallback.
+No corpus sentences are redistributed.
 
 [Kelly's requested reference](https://sprakbanken.se/en/resources/kelly):
 Adam Kilgarriff, Frieda Charalabopoulou, Maria Gavrilidou, Janne Bondi Johannessen,

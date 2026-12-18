@@ -52,11 +52,11 @@ BASIC_MODEL_FLAG := --model $(if $(filter codex,$(PROVIDER)),$(CODEX_MODEL_BASIC
 FULL_MODEL_FLAG := --model $(MODEL)
 BATCH_FLAGS := --provider $(PROVIDER) --chunk-size $(CHUNK_SIZE) --parallel $(PARALLEL)
 
-.PHONY: all sources supplements pilot pilot-smoke benchmark enrich check-run-cache enrichment-requests generate candidates validation-requests validate enrichment-overlay retry-gaps status watch editorial-review audit-release preview-archive kindle test clean distclean
+.PHONY: all sources supplements expression-frequency pilot pilot-smoke benchmark enrich check-run-cache enrichment-requests generate candidates validation-requests validate enrichment-overlay retry-gaps status watch editorial-review audit-release preview-archive kindle test clean distclean
 
 all: $(DIST_DIR)/svsv.epub
 
-$(DIST_DIR)/svsv.epub: $(INVENTORY) $(OVERLAY) $(DIST_DIR)/copyright.html data/linguistic/collocations.json
+$(DIST_DIR)/svsv.epub: $(INVENTORY) $(OVERLAY) $(DIST_DIR)/copyright.html data/linguistic/collocations.json data/linguistic/expression-frequency.json
 	$(PYTHON) -m ordbok.learner render --build $(BUILD_DIR) --sources $(SOURCE_DIR) --inventory $(INVENTORY) --dist $(DIST_DIR) --overlay $(OVERLAY)
 
 $(BUILD_DIR)/inventory.xml: $(BUILD_DIR)/lexin_utf8.xml $(SOURCE_DIR)/swe_eng.xml $(SOURCE_DIR)/swe_swe.xml $(SOURCE_DIR)/supplements.xml $(PACKAGE_FILES) data/sources/resources-lock.json data/linguistic/learner-notes.json data/sources/source-lock.json
@@ -71,6 +71,11 @@ $(SOURCE_DIR)/supplements.xml: | $(SOURCE_DIR)/swe_swe.xml
 
 supplements: $(SOURCE_DIR)/swe_swe.xml
 	$(PYTHON) -m ordbok.resources --output $(SOURCE_DIR)/supplements.xml --sources $(SOURCE_DIR)
+
+# Explicit import only; ordinary/offline builds use the checked-in aggregate.
+# Download the pinned 8 Sidor archive separately, just as for collocations.
+expression-frequency: $(INVENTORY)
+	$(PYTHON) -m ordbok.expression_frequency $(BUILD_DIR)/attasidor.xml.bz2 $(INVENTORY) data/linguistic/expression-frequency.json
 
 $(SOURCE_DIR)/LEXIN.zip: data/sources/source-lock.json
 	$(PYTHON) -m ordbok.enrichment sources --manifest data/sources/source-lock.json --directory $(SOURCE_DIR)
