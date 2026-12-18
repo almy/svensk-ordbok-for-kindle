@@ -9,6 +9,18 @@ examples, usage notes and, where available, English translations.
 
 ## Inside the dictionary
 
+These photos show the dictionary on a Kindle. Select **ovanför** to
+look up “above”, or **medan** to see how it can mean either “while”
+or “whereas”. Select a photo to enlarge it.
+
+<p>
+  <a href="docs/screenshots/kindle-ovanfor.jpg"><img src="docs/screenshots/kindle-ovanfor.jpg" width="49%" alt="Kindle with ovanför selected in a book. The dictionary explains its meaning and gives the example En lampa sitter ovanför dörren."></a>
+  <a href="docs/screenshots/kindle-medan.jpg"><img src="docs/screenshots/kindle-medan.jpg" width="49%" alt="Kindle with medan selected. The dictionary shows how it can describe two things happening at once or express a contrast."></a>
+</p>
+
+<details>
+<summary>More examples from the EPUB: väl and kommer på</summary>
+
 In *lite väl dyrt*, **väl** means “too”. In *du kommer väl?*, it turns
 a statement into a request for confirmation. The entry for **kommer på**
 shows how the same verb can mean catching someone in the act or coming up
@@ -21,6 +33,8 @@ with an idea.
 
 These excerpts are rendered from the EPUB. The layout on a Kindle may differ.
 Select either image to enlarge it.
+
+</details>
 
 ## Install on a Kindle e-reader
 
