@@ -43,7 +43,7 @@ This dictionary is designed for Kindle e-readers. You'll need a USB data cable a
 ### 1. Prepare the dictionary
 
 For [v0.2.0](https://github.com/almy/svensk-ordbok-for-kindle/releases/tag/v0.2.0),
-download `svensk-ordbok.mobi` and skip to step 2. **This preview MOBI
+download [svensk-ordbok.mobi][mobi] and skip to step 2. **This preview MOBI
 has not been tested on a physical Kindle.** Keep a copy of your previous
 dictionary if you're upgrading.
 
@@ -65,9 +65,11 @@ If only an EPUB is available:
 
 1. Connect your Kindle to your computer using a USB data cable.
 2. Open your Kindle's storage.
-3. Copy the `.mobi` file to `documents/dictionaries/`. If that subfolder
+3. Copy [svensk-ordbok.mobi][mobi] to `documents/dictionaries/`. If that subfolder
    doesn't exist, copy it to `documents/`.
 4. Safely disconnect your Kindle.
+
+[mobi]: https://github.com/almy/svensk-ordbok-for-kindle/releases/download/v0.2.0/svensk-ordbok.mobi
 
 > [!TIP]
 > **Mac users:** Kindle Scribe and newer Kindle models may not appear
