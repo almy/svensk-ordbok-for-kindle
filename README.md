@@ -28,9 +28,10 @@ This dictionary is designed for Kindle e-readers. You'll need a USB data cable a
 
 ### 1. Prepare the dictionary
 
-Download the [latest release](https://github.com/almy/svensk-ordbok-for-kindle/releases).
-
-If the release includes a `.mobi` file, download it and skip to step 2.
+For [v0.2.0](https://github.com/almy/svensk-ordbok-for-kindle/releases/tag/v0.2.0),
+download `svensk-ordbok.mobi` and skip to step 2. **This preview MOBI
+has not been tested on a physical Kindle.** Keep a copy of your previous
+dictionary if you're upgrading.
 
 If only an EPUB is available:
 
@@ -85,7 +86,7 @@ Try the following examples:
 
 If selecting a whole phrase opens translation instead of the dictionary,
 try selecting just the verb. In *Vi passade på att bada*, press and hold
-**passade**. In the [local build](#build-from-source), the entry for
+**passade**. From v0.2.0, the entry for
 **passar** also shows *passa på* (“take the chance”). Up to three
 expressions appear near the top, with the rest after the definitions.
 
